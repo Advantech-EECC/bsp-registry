@@ -713,11 +713,13 @@ those releases.
 | **AM64x EVM**         |     🅿️     |     🅿️     |    🅿️    | 🟡 Development |
 | **J721e (TDA4VM) EVM**|     🅿️     |     🅿️     |    🅿️    | 🟡 Development |
 | **J722S (AM67x) EVM** |     🅿️     |     🅿️     |    🅿️    | 🟡 Development |
+| **Advantech ECU-1270**|     ❌     |     🅿️     |    ❌    | 🧪 Preliminary |
 
 **Status Legend:**
 
 * 🟢 **Stable**: Production-ready, fully tested and supported
 * 🟡 **Development**: Under active development, may have limitations
+* 🧪 **Preliminary**: a preset is shipped, but it has not been build- or boot-tested
 * 🅿️ **Preset available**: a preset is shipped for this board and release
 * ❌ **Unsupported**: Not available for this Yocto release
 
@@ -727,6 +729,13 @@ those releases.
 | **AM64x EVM**          | `am64xx-evm` | kirkstone, scarthgap, wrynose | Sitara AM64x       | 🟡 Development | [TI AM64x](https://www.ti.com/product/AM6442) |
 | **J721e (TDA4VM) EVM** | `j721e-evm`  | kirkstone, scarthgap, wrynose | Jacinto J721e      | 🟡 Development | [TI TDA4VM](https://www.ti.com/product/TDA4VM) |
 | **J722S (AM67x) EVM**  | `j722s-evm`  | kirkstone, scarthgap, wrynose | AM67x / J722S (AM6734) | 🟡 Development | [TI AM67A](https://www.ti.com/product/AM67A) |
+| **Advantech ECU-1270-531A (2 GB)** | `modular-bsp-ecu1270-2g` | scarthgap | AM67x / J722S | 🧪 Preliminary | [Advantech TI README](vendors/advantech-europe/ti/README.md) |
+
+The Advantech ECU-1270 is not a `meta-ti` machine. It is added by the Advantech overlay layer
+`meta-modular-bsp-ti` (pre-production, private Azure DevOps repository), which builds on
+`j722s-evm.conf` and is compatible with `scarthgap` only. Its preset pins `meta-ti` and
+`meta-arago` to TI Processor SDK Linux 11.01.02.01. See the
+[Advantech TI README](vendors/advantech-europe/ti/README.md).
 
 ### 2.7.1. Building Texas Instruments BSPs
 
@@ -739,6 +748,9 @@ bsp build am62xx-evm-scarthgap
 
 # Build the J721e (TDA4VM) EVM on Kirkstone (Yocto 4.0 LTS)
 bsp build j721e-evm-kirkstone
+
+# Build the Advantech ECU-1270 (AM67x, Scarthgap; needs SSH access to Azure DevOps)
+bsp build modular-bsp-ecu1270-2g-scarthgap
 ```
 ---
 

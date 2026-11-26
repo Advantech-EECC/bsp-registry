@@ -452,6 +452,15 @@ registry:
                   description: "Mediatek RITY v25.0 Scarthgap (Yocto 5.0 LTS Kernel 6.6.23)"
                   includes:
                     - vendors/advantech-europe/mediatek/mtk-rity-v25.0-scarthgap.yml
+            - vendor: ti
+              distro:
+              includes:
+                - vendors/advantech-europe/ti/modular-bsp-ti.yml
+              releases:
+                - slug: adv-ti-11.01.02.01
+                  description: "Advantech TI BSP, Processor SDK Linux 11.01.02.01 (Yocto 5.0 LTS Scarthgap)"
+                  includes:
+                    - vendors/advantech-europe/ti/adv-ti-11.01.02.01-scarthgap.yml
 
     - slug: styhead
       distro: poky

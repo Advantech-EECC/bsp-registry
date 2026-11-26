@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+# Advantech ECU-1270-531A (2 GB), TI AM67x / J722S. The machine config
+# requires meta-ti's j722s-evm.conf; the R5 boot loader is built through
+# meta-ti's k3r5 multiconfig as MACHINE "ecu1270-2g-k3r5".
+machine: "ecu1270-2g"

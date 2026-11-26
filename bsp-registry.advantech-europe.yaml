@@ -185,6 +185,17 @@ registry:
       includes:
         - vendors/advantech-europe/rockchip/machine/rsb4810.yml
 
+    # --- Advantech TI Devices ---
+    # --- Advantech ECU-1270 ---
+
+    - slug: ecu1270-2g
+      description: "Advantech ECU-1270-531A, 2 GB (TI AM67x / J722S)"
+      vendor: advantech-europe
+      soc_vendor: ti
+      architecture: arm64
+      includes:
+        - vendors/advantech-europe/ti/machine/ecu1270-2g.yml
+
   # =====================================
   # BSP Presets (named shortcuts)
   # =====================================
@@ -233,6 +244,20 @@ registry:
           transport: { mode: ssh, user: root, strict_host_key_checking: false, known_hosts_file: /dev/null }        
       build:
         path: build/modular-bsp-rsb4810
+
+    # --- Advantech ECU-1270 (TI AM67x / J722S) ---
+    # Preliminary: the overlay layer is pre-production and nothing here has
+    # been build- or boot-tested from the registry yet, so no features are
+    # claimed beyond what the Arago distro already provides.
+
+    - name: modular-bsp-ecu1270-2g
+      description: "Advantech ECU-1270-531A, 2 GB (TI AM67x / J722S)"
+      device: ecu1270-2g
+      releases: [scarthgap]
+      vendor_release: adv-ti-11.01.02.01
+      features: []
+      build:
+        path: build/modular-bsp-ecu1270-2g
     
     # --- Advantech ROM-2620 (i.MX8) ---    
 

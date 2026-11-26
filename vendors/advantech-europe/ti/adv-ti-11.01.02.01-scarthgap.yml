@@ -1,0 +1,19 @@
+header:
+  version: 14
+  includes:
+    # Upstream TI Arago BSP (meta-ti / meta-arago) for scarthgap.
+    - vendors/ti/ti-scarthgap.yml
+    # Advantech overlay carrying the ECU-1270 machine configuration.
+    - vendors/advantech-europe/ti/modular-bsp-ti.yml
+
+# Pin meta-ti and meta-arago to TI Processor SDK Linux 11.01.02.01
+# (oe-layersetup configs/processor-sdk-linux/processor-sdk-linux-11_01_02_01.txt).
+# The overlay's u-boot-ti-staging / linux-ti-staging patches and devicetree
+# were written and reviewed against these revisions, so they override the
+# generic pins in vendors/ti/ti-scarthgap.yml.
+repos:
+  meta-ti:
+    commit: "0e2876e2ea7c28ddff5bc0052bdbc83dd07b7c98"
+
+  meta-arago:
+    commit: "67c473bc6d88a2cce13b2e8c36fcb79cb0015339"
