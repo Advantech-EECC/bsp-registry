@@ -74,6 +74,7 @@ EXTERNAL_REFERENCES = {
     "lib/oeqa/selftest/cases/updater_qemux86_64.py",
     "recipes-sota/aktualizr/aktualizr_git.bb",
     "imx-image-%.bbappend",
+    "ci/base.lock.yml",  # inside the upstream meta-qcom layer
 }
 
 # Preset-looking names that tables may mention even though the registry does not (yet)
@@ -124,19 +125,23 @@ def preset_releases(registry: dict) -> dict[str, list[str]]:
     """Map each preset base name to the list of releases the registry defines for it.
 
     A preset carrying a single ``release:`` maps to a one-element list; a preset
-    without any release information maps to an empty list.
+    without any release information maps to an empty list. Several entries may
+    share a name (e.g. one per release with a different ``vendor_release``);
+    their releases are merged in registry order.
     """
     releases: dict[str, list[str]] = {}
     for preset in registry.get("registry", {}).get("bsp") or []:
         name = preset.get("name")
         if not name:
             continue
+        merged = releases.setdefault(name, [])
         if preset.get("releases"):
-            releases[name] = list(preset["releases"])
+            entry = list(preset["releases"])
         elif preset.get("release"):
-            releases[name] = [preset["release"]]
+            entry = [preset["release"]]
         else:
-            releases[name] = []
+            entry = []
+        merged.extend(r for r in entry if r not in merged)
     return releases
 
 
