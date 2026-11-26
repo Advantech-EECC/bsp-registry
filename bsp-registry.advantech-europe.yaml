@@ -246,9 +246,9 @@ registry:
         path: build/modular-bsp-rsb4810
 
     # --- Advantech ECU-1270 (TI AM67x / J722S) ---
-    # Preliminary: the overlay layer is pre-production and nothing here has
-    # been build- or boot-tested from the registry yet, so no features are
-    # claimed beyond what the Arago distro already provides.
+    # Preliminary: nothing here has been build- or boot-tested from the
+    # registry yet, so no features are claimed beyond what the Arago distro
+    # already provides.
 
     - name: modular-bsp-ecu1270-2g
       description: "Advantech ECU-1270-531A, 2 GB (TI AM67x / J722S)"

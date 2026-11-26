@@ -17,9 +17,9 @@ If you are looking for the **upstream TI** layer definitions and the TI EVMs, se
 ### KAS fragments (Advantech layers)
 
 - `modular-bsp-ti.yml`
-  - Adds the Advantech overlay layer `meta-modular-bsp-ti` from the private Azure DevOps
-    repository `AdvEECC/EECC_Internal/preprod-meta-modular-bsp-ti`, tracking the
-    `scarthgap--fa1` branch (not pinned, since the layer is still pre-production).
+  - Adds the Advantech overlay layer `meta-modular-bsp-ti` from the private GitHub repository
+    `https://github.com/Advantech-EECC/meta-modular-bsp-ti.git`, tracking the `scarthgap--fa1`
+    branch (not pinned to a commit while board support is preliminary).
 - `adv-ti-11.01.02.01-scarthgap.yml`
   - Includes `vendors/ti/ti-scarthgap.yml` and `modular-bsp-ti.yml`, and pins `meta-ti` and
     `meta-arago` to the revisions of TI Processor SDK Linux 11.01.02.01.
@@ -35,7 +35,7 @@ If you are looking for the **upstream TI** layer definitions and the TI EVMs, se
 |-------|--------|------|
 | `meta-ti` (`meta-ti-bsp`, `meta-ti-extras`) | `https://github.com/TexasInstruments/meta-ti.git` @ `0e2876e2` | TI BSP: `j722s-evm.conf`, `u-boot-ti-staging`, `linux-ti-staging`, k3r5 multiconfig |
 | `meta-arago` (`meta-arago-distro`, `meta-arago-extras`) | `https://github.com/TexasInstruments/meta-arago.git` @ `67c473bc` | `arago` distro, `tisdk-*` images |
-| `meta-modular-bsp-ti` | `git@ssh.dev.azure.com:v3/AdvEECC/EECC_Internal/preprod-meta-modular-bsp-ti` (`scarthgap--fa1`) | Advantech machine configs, U-Boot and kernel patches, board devicetree |
+| `meta-modular-bsp-ti` | `https://github.com/Advantech-EECC/meta-modular-bsp-ti.git` (`scarthgap--fa1`, private) | Advantech machine configs, U-Boot and kernel patches, board devicetree |
 
 The overlay declares its own layer collection:
 
@@ -77,9 +77,13 @@ provides.
 
 ## Access to the overlay layer
 
-The overlay is fetched over SSH from Azure DevOps. The build host (or the CI agent) needs an SSH
-key with read access to `AdvEECC/EECC_Internal/preprod-meta-modular-bsp-ti`. The GitHub netrc
-token used by the Azure pipeline for private GitHub layers does **not** cover this repository.
+The overlay is a private GitHub repository. Local builds need GitHub credentials with read access
+to `Advantech-EECC/meta-modular-bsp-ti`, for example a `~/.netrc` entry for `github.com` with a
+read-only token.
+
+In Azure CI it is fetched with the same `GITHUB_FETCH_TOKEN` netrc as the other private GitHub
+layers (see `ci/azure/setup_github_netrc.py`), so the token must have "Contents: read" on this
+repository too.
 
 ## Build
 
@@ -98,7 +102,7 @@ bsp shell modular-bsp-ecu1270-2g-scarthgap
 
 ## References
 
-- Overlay layer: `git@ssh.dev.azure.com:v3/AdvEECC/EECC_Internal/preprod-meta-modular-bsp-ti`
+- Overlay layer (private): https://github.com/Advantech-EECC/meta-modular-bsp-ti
 - Original vendor layer the overlay is based on: https://github.com/saurontech/meta-ecu-1270
 - TI Processor SDK Linux 11.01.02.01 layer pins: `configs/processor-sdk-linux/processor-sdk-linux-11_01_02_01.txt`
   in https://git.ti.com/cgit/arago-project/oe-layersetup

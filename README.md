@@ -732,9 +732,9 @@ those releases.
 | **Advantech ECU-1270-531A (2 GB)** | `modular-bsp-ecu1270-2g` | scarthgap | AM67x / J722S | 🧪 Preliminary | [Advantech TI README](vendors/advantech-europe/ti/README.md) |
 
 The Advantech ECU-1270 is not a `meta-ti` machine. It is added by the Advantech overlay layer
-`meta-modular-bsp-ti` (pre-production, private Azure DevOps repository), which builds on
-`j722s-evm.conf` and is compatible with `scarthgap` only. Its preset pins `meta-ti` and
-`meta-arago` to TI Processor SDK Linux 11.01.02.01. See the
+[`meta-modular-bsp-ti`](https://github.com/Advantech-EECC/meta-modular-bsp-ti) (private GitHub
+repository), which builds on `j722s-evm.conf` and is compatible with `scarthgap` only. Its preset
+pins `meta-ti` and `meta-arago` to TI Processor SDK Linux 11.01.02.01. See the
 [Advantech TI README](vendors/advantech-europe/ti/README.md).
 
 ### 2.7.1. Building Texas Instruments BSPs
@@ -749,7 +749,7 @@ bsp build am62xx-evm-scarthgap
 # Build the J721e (TDA4VM) EVM on Kirkstone (Yocto 4.0 LTS)
 bsp build j721e-evm-kirkstone
 
-# Build the Advantech ECU-1270 (AM67x, Scarthgap; needs SSH access to Azure DevOps)
+# Build the Advantech ECU-1270 (AM67x, Scarthgap; needs read access to the private overlay)
 bsp build modular-bsp-ecu1270-2g-scarthgap
 ```
 ---

@@ -46,7 +46,7 @@
 # presets are published as "failure-logs-<preset>-<attempt>" artifacts.
 #
 # Some presets use layers from private GitHub repositories (OTA features:
-# Advantech-EECC/meta-modular-bsp-ota; MediaTek and Rockchip modular BSPs).
+# Advantech-EECC/meta-modular-bsp-ota; MediaTek, Rockchip and TI modular BSPs).
 # To fetch them, set the secret pipeline variable GITHUB_FETCH_TOKEN (or
 # link a variable group / Azure Key Vault that defines it) to a read-only
 # token: a fine-grained personal access token, ideally of a service account,
