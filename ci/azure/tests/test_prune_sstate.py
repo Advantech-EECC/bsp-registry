@@ -4,7 +4,9 @@ import os
 import sys
 import tempfile
 import time
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -55,10 +57,18 @@ class PruneTest(unittest.TestCase):
                 os.makedirs(os.path.dirname(p))
                 with open(p, "w") as f:
                     f.write("x" * 10)
-            os.utime(old, (now - 40 * 86400, now - 40 * 86400))
-            os.utime(new, (now - 5 * 86400, now - 50 * 86400))  # recently read, old mtime
+            # Fake the access times instead of setting them with os.utime():
+            # on some agents something (e.g. an on-access virus scanner)
+            # reads new files in /tmp, which refreshes a 40-day-old atime.
+            atimes = {old: now - 40 * 86400, new: now - 5 * 86400}  # new: recently read
+            real_lstat = os.lstat
 
-            files, size = ps.prune(d, 30, now)
+            def fake_lstat(path):
+                st = real_lstat(path)
+                return types.SimpleNamespace(st_atime=atimes.get(path, now), st_size=st.st_size)
+
+            with mock.patch.object(ps.os, "lstat", fake_lstat):
+                files, size = ps.prune(d, 30, now)
 
             self.assertEqual((files, size), (1, 10))
             self.assertFalse(os.path.exists(old))
