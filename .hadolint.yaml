@@ -1,0 +1,5 @@
+# hadolint configuration (ci/checks/lint_dockerfiles.sh, GitHub hadolint-action).
+ignored:
+  # Pinning apt package versions breaks the images whenever the distro
+  # publishes an update; the base image tags pin the distro release instead.
+  - DL3008

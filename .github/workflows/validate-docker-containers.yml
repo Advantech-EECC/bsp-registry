@@ -9,11 +9,13 @@ on:
     paths:
       - 'Dockerfile*'
       - 'ci/checks/*docker*'
+      - '.hadolint.yaml'
       - '.github/workflows/validate-docker-containers.yml'
   pull_request:
     paths:
       - 'Dockerfile*'
       - 'ci/checks/*docker*'
+      - '.hadolint.yaml'
       - '.github/workflows/validate-docker-containers.yml'
   workflow_dispatch:
 
@@ -38,6 +40,7 @@ jobs:
           dockerfile: "Dockerfile.*"
           recursive: true
           failure-threshold: warning
+          config: .hadolint.yaml
       
       - name: Validate Dockerfile syntax (informative)
         continue-on-error: true

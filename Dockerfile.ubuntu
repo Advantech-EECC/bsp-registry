@@ -1,5 +1,7 @@
 ARG DISTRO="ubuntu:20.04"
 
+# The tag comes from DISTRO (e.g. ubuntu:20.04), which hadolint cannot see.
+# hadolint ignore=DL3006
 FROM ${DISTRO}
 
 USER root
@@ -28,8 +30,6 @@ RUN if [ "${DISTRO}" = "ubuntu:20.04" ]; then \
         apt-get update -o Acquire::Retries=3 && \
     apt-get install -y -o Acquire::Retries=3 python3.9 && \
     test -x /usr/bin/python3.9; \
-    else \
-        KAS_PYTHON=/usr/bin/python3; \
     fi
 
 # add iproute2 for qemu network support

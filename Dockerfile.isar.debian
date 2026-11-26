@@ -3,7 +3,10 @@ ARG DISTRO=debian-trixie
 
 FROM ghcr.io/siemens/kas/kas-isar:${KAS_VERSION}-${DISTRO}
 
-RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+# The kas-isar image runs as 'builder': install as root, then switch back.
+USER root
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
         qemu-user-static \
         binfmt-support \
         qemu-system-aarch64 \
@@ -18,4 +21,6 @@ RUN sudo apt-get update && sudo apt-get install -y --no-install-recommends \
         parted \
         mtools \
         grub2-common \
-        dosfstools \
+        dosfstools
+
+USER builder

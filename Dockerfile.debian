@@ -3,13 +3,17 @@ ARG DISTRO=debian-trixie
 
 FROM ghcr.io/siemens/kas/kas:${KAS_VERSION}-${DISTRO}
 
-RUN sudo apt update 
+# The kas image runs as 'builder': install as root, then switch back.
+USER root
 
-# original kas image doesn't have gfortran installed for some reason
-RUN sudo apt install -y gfortran efitools python3-full python3-dev
+# gfortran, efitools, python3: missing from the original kas image
+# cpu-checker, default-jre: meta-updater dependencies
+# parted, mtools: wic
+RUN apt-get update && \
+    apt-get install -y \
+        gfortran efitools python3-full python3-dev \
+        cpu-checker default-jre \
+        parted mtools && \
+    rm -rf /var/lib/apt/lists/*
 
-# meta-updater dependencies
-RUN sudo apt install -y cpu-checker default-jre
-
-# add parted for wic
-RUN sudo apt install -y parted mtools
+USER builder

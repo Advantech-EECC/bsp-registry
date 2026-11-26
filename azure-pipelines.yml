@@ -73,7 +73,7 @@
 # schema report, bsp CLI smoke test, ci/azure unit tests and shellcheck
 # (blocking); documentation consistency and hadolint (informative). Builds
 # only start when it passes. The scripts are shared with GitHub (ci/checks/).
-# "Build Docker images" adds a job that builds Dockerfile.ubuntu/.debian.
+# "Build Docker images" adds a job that builds the Dockerfile.* images.
 # The GitHub "KAS checkout" job is covered by the per-preset
 # 'bsp build --checkout' step.
 #
@@ -176,7 +176,7 @@ parameters:
     type: boolean
     default: true
   - name: buildDockerImages
-    displayName: "Validate: also build the Dockerfile.ubuntu / Dockerfile.debian images"
+    displayName: "Validate: also build the Dockerfile.ubuntu / .debian / .isar.debian images"
     type: boolean
     default: false
   - name: checkoutOnly
@@ -315,7 +315,7 @@ jobs:
           displayName: 'Checkout repository'
 
         - script: bash ci/checks/build_docker_images.sh
-          displayName: 'Build Dockerfile.ubuntu and Dockerfile.debian'
+          displayName: 'Build Dockerfile.ubuntu, .debian and .isar.debian'
 
   # -----------------------------------------------------------------------------
   # Job 1: Generate the build matrix by listing all BSPs
