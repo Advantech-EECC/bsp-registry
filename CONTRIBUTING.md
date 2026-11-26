@@ -68,6 +68,13 @@ on pushes and pull requests touching YAML, Markdown or the checker script:
 | `validate-kas-configs` | yes | KAS resolves the registry configurations |
 | `lint-dockerfiles` | no (`continue-on-error`) | hadolint over the `Dockerfile.*` files |
 
+The check logic lives in scripts under [`ci/checks/`](ci/checks/), shared with the Azure
+pipeline: [`azure-pipelines.yml`](azure-pipelines.yml) runs the same checks in its `Validate`
+job before any preset is built (run parameter "Validate before building", on by default), and
+builds the Docker images when "Build Docker images" is ticked. Run a check locally from the
+repository root, e.g. `python3 ci/checks/validate_kas_configs.py` or
+`bash ci/checks/lint_shell.sh`.
+
 ## Documentation Conventions
 
 * Use plain `bsp <verb> <preset>` in examples. Do not use `bsp --local`; that flag is for working

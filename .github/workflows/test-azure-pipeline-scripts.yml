@@ -8,12 +8,14 @@ on:
       - develop
     paths:
       - 'ci/azure/**'
+      - 'ci/checks/**'
       - 'azure-pipelines.yml'
       - 'bsp-registry*.y*ml'
       - '.github/workflows/test-azure-pipeline-scripts.yml'
   pull_request:
     paths:
       - 'ci/azure/**'
+      - 'ci/checks/**'
       - 'azure-pipelines.yml'
       - 'bsp-registry*.y*ml'
       - '.github/workflows/test-azure-pipeline-scripts.yml'
@@ -51,6 +53,4 @@ jobs:
         run: python -m unittest discover -s ci/azure/tests -v
 
       - name: Check shell scripts
-        run: |
-          bash -n ci/azure/*.sh
-          shellcheck ci/azure/*.sh
+        run: bash ci/checks/lint_shell.sh

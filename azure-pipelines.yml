@@ -68,6 +68,15 @@
 # After each build, the shared sstate cache is pruned of entries unused for
 # "sstatePruneDays" days (at most once a day per agent; downloads are kept).
 #
+# "Validate before building" (default on) first runs the checks of the GitHub
+# Actions workflows in a "Validate" job: YAML syntax, KAS structure and
+# schema report, bsp CLI smoke test, ci/azure unit tests and shellcheck
+# (blocking); documentation consistency and hadolint (informative). Builds
+# only start when it passes. The scripts are shared with GitHub (ci/checks/).
+# "Build Docker images" adds a job that builds Dockerfile.ubuntu/.debian.
+# The GitHub "KAS checkout" job is covered by the per-preset
+# 'bsp build --checkout' step.
+#
 # Helper scripts and templates live in ci/azure/ (unit-tested by
 # .github/workflows/test-azure-pipeline-scripts.yml).
 #
@@ -114,6 +123,10 @@ parameters:
     displayName: "NVIDIA Jetson (jetson-*)"
     type: boolean
     default: false
+  - name: groupTi
+    displayName: "Texas Instruments EVMs (am6*, j7*)"
+    type: boolean
+    default: false
   - name: presetRegex
     displayName: "Additional presets: regular expression (Python re.search, e.g. ^modular-bsp-rsb3720-.*-wrynose$)"
     type: string
@@ -156,6 +169,14 @@ parameters:
     default: false
   - name: relIsar
     displayName: "Release filter: Isar distros (debian-*, ubuntu-*)"
+    type: boolean
+    default: false
+  - name: validate
+    displayName: "Validate before building: YAML, KAS configs, bsp CLI, CI scripts, docs (same checks as GitHub Actions)"
+    type: boolean
+    default: true
+  - name: buildDockerImages
+    displayName: "Validate: also build the Dockerfile.ubuntu / Dockerfile.debian images"
     type: boolean
     default: false
   - name: checkoutOnly
@@ -225,10 +246,85 @@ variables:
 
 jobs:
   # -----------------------------------------------------------------------------
+  # Job 0: Repository checks, mirroring .github/workflows/*.yml. The scripts
+  # live in ci/checks/ and are shared with GitHub Actions. Later steps run
+  # even if an earlier one failed, so one run reports every problem.
+  # -----------------------------------------------------------------------------
+  - ${{ if eq(parameters.validate, true) }}:
+    - job: Validate
+      displayName: "Validate registry and CI scripts"
+      timeoutInMinutes: 20
+      steps:
+        - checkout: self
+          fetchDepth: 1
+          clean: true
+          displayName: 'Checkout repository'
+
+        # Also provides python3 with PyYAML (venv on PATH) for the checks.
+        - template: ci/azure/templates/install-bsp-tools.yml
+
+        - script: python3 ci/checks/validate_yaml_syntax.py
+          displayName: 'YAML syntax'
+
+        - script: python3 ci/checks/validate_kas_configs.py
+          displayName: 'KAS configuration structure'
+          condition: succeededOrFailed()
+
+        - script: python3 ci/checks/kas_schema_report.py
+          displayName: 'KAS schema version report'
+          condition: succeededOrFailed()
+
+        - script: bash ci/checks/test_bsp_commands.sh
+          displayName: 'bsp CLI smoke test (list, containers, export)'
+          condition: succeededOrFailed()
+
+        - script: python3 -m unittest discover -s ci/azure/tests -v
+          displayName: 'Unit tests of ci/azure helper scripts'
+          condition: succeededOrFailed()
+
+        - script: bash ci/checks/lint_shell.sh
+          displayName: 'Shell scripts (bash -n, shellcheck)'
+          condition: succeededOrFailed()
+
+        # Informative, as on GitHub: drift is reported but does not block.
+        - script: python3 scripts/check-docs-consistency.py
+          displayName: 'Documentation consistency (informative)'
+          condition: succeededOrFailed()
+          continueOnError: true
+
+        - script: bash ci/checks/lint_dockerfiles.sh
+          displayName: 'hadolint Dockerfiles (informative)'
+          condition: succeededOrFailed()
+          continueOnError: true
+
+        - script: bash ci/checks/check_dockerfiles.sh
+          displayName: 'Dockerfile best practices (informative)'
+          condition: succeededOrFailed()
+          continueOnError: true
+
+  # Builds the developer container images (GitHub: validate-docker-containers).
+  # Runs next to the BSP builds and does not gate them.
+  - ${{ if and(eq(parameters.validate, true), eq(parameters.buildDockerImages, true)) }}:
+    - job: ValidateDocker
+      displayName: "Build Docker images"
+      timeoutInMinutes: 60
+      steps:
+        - checkout: self
+          fetchDepth: 1
+          clean: true
+          displayName: 'Checkout repository'
+
+        - script: bash ci/checks/build_docker_images.sh
+          displayName: 'Build Dockerfile.ubuntu and Dockerfile.debian'
+
+  # -----------------------------------------------------------------------------
   # Job 1: Generate the build matrix by listing all BSPs
   # -----------------------------------------------------------------------------
   - job: GenerateMatrix
     displayName: "Discover BSP Variants"
+    # Do not occupy build agents for hours when the registry is broken.
+    ${{ if eq(parameters.validate, true) }}:
+      dependsOn: Validate
     timeoutInMinutes: 10
     steps:
       - checkout: self
@@ -251,6 +347,7 @@ jobs:
           GROUP_QUALCOMM: ${{ parameters.groupQualcomm }}
           GROUP_ROCKCHIP: ${{ parameters.groupRockchip }}
           GROUP_NVIDIA: ${{ parameters.groupNvidia }}
+          GROUP_TI: ${{ parameters.groupTi }}
           PRESET_REGEX: ${{ parameters.presetRegex }}
           REL_KIRKSTONE: ${{ parameters.relKirkstone }}
           REL_MICKLEDORE: ${{ parameters.relMickledore }}

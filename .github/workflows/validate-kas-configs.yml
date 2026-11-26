@@ -13,6 +13,7 @@ on:
       - 'requirements.txt'
       - 'Dockerfile*'
       - 'scripts/check-docs-consistency.py'
+      - 'ci/checks/**'
       - '.github/workflows/validate-kas-configs.yml'
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - 'requirements.txt'
       - 'Dockerfile*'
       - 'scripts/check-docs-consistency.py'
+      - 'ci/checks/**'
       - '.github/workflows/validate-kas-configs.yml'
   workflow_dispatch:
 
@@ -51,44 +53,7 @@ jobs:
           pip install PyYAML
       
       - name: Validate YAML syntax
-        run: |
-          cat > validate_yaml.py << 'PYEOF'
-          import yaml
-          import sys
-          import os
-          
-          # Find all YAML files
-          yaml_files = []
-          for root, dirs, files in os.walk('.'):
-              # Skip certain directories
-              dirs[:] = [d for d in dirs if d not in ['.git', 'venv', 'build', 'layers']]
-              for file in files:
-                  if file.endswith(('.yml', '.yaml')):
-                      yaml_files.append(os.path.join(root, file))
-          
-          print(f"Validating YAML syntax for {len(yaml_files)} files...")
-          failed = 0
-          
-          for yaml_file in sorted(yaml_files):
-              try:
-                  with open(yaml_file, 'r') as f:
-                      yaml.safe_load(f)
-                  print(f"✓ {yaml_file}")
-              except yaml.YAMLError as e:
-                  print(f"✗ {yaml_file}: {e}")
-                  failed += 1
-              except Exception as e:
-                  print(f"✗ {yaml_file}: {e}")
-                  failed += 1
-          
-          if failed > 0:
-              print(f"\n❌ {failed} file(s) failed validation")
-              sys.exit(1)
-          else:
-              print("\n✅ All YAML files have valid syntax")
-          PYEOF
-          
-          python3 validate_yaml.py
+        run: python3 ci/checks/validate_yaml_syntax.py
 
   validate-docs-consistency:
     name: Validate Documentation Consistency
@@ -144,131 +109,8 @@ jobs:
           kas --version
           echo "KAS version check passed"
       
-      - name: Create validation script
-        run: |
-          cat > validate_kas.py << 'PYEOF'
-          import yaml
-          import sys
-          import os
-
-          # Find all KAS configuration files (files containing a 'header:' section)
-          # The repository uses include files in vendors/, yocto/, isar/, features/, etc.
-          kas_configs = []
-          for root, dirs, files in os.walk('.'):
-              dirs[:] = [d for d in dirs if d not in ['.git', 'venv', 'build', 'layers']]
-              for file in files:
-                  if file.endswith(('.yml', '.yaml')):
-                      filepath = os.path.join(root, file)
-                      try:
-                          with open(filepath, 'r') as fh:
-                              data = yaml.safe_load(fh)
-                          if isinstance(data, dict) and 'header' in data:
-                              kas_configs.append(filepath)
-                      except yaml.YAMLError:
-                          pass
-                      except Exception as e:
-                          print(f"Warning: Could not parse {filepath}: {e}")
-          kas_configs.sort()
-
-          if not kas_configs:
-              print("No KAS configuration files found!")
-              sys.exit(1)
-
-          print(f"Found {len(kas_configs)} KAS configuration files")
-          print()
-
-          failed = 0
-          passed = 0
-          warnings = 0
-
-          for config_file in kas_configs:
-              print(f"Validating: {config_file}")
-              
-              try:
-                  with open(config_file, 'r') as f:
-                      config = yaml.safe_load(f)
-                  
-                  # Check if it has a header section
-                  if 'header' not in config:
-                      print(f"  ✗ Missing 'header' section")
-                      failed += 1
-                      continue
-                  
-                  header = config['header']
-                  
-                  # Check version
-                  if 'version' not in header:
-                      print(f"  ⚠ Warning: Missing 'version' in header")
-                      warnings += 1
-                  else:
-                      version = header['version']
-                      print(f"  ✓ Version: {version}")
-                  
-                  # Check includes
-                  if 'includes' in header:
-                      includes = header['includes']
-                      print(f"  ✓ Includes: {len(includes)} file(s)")
-                      
-                      # Verify included files exist (only local includes)
-                      for include in includes:
-                          if isinstance(include, str):
-                              include_path = include
-                              # Check if it's a local file (not a URL/URI)
-                              if not (include_path.startswith(('http://', 'https://', 'git://', 'ssh://', 'ftp://')) 
-                                      or '@' in include_path):
-                                  if not os.path.exists(include_path):
-                                      print(f"    ✗ Missing include file: {include_path}")
-                                      failed += 1
-                                  else:
-                                      print(f"    ✓ Include exists: {include_path}")
-                          elif isinstance(include, dict) and 'file' in include:
-                              # Remote repo include - skip validation
-                              print(f"    ⊘ Remote include: {include.get('repo', 'unknown')}/{include['file']}")
-                  else:
-                      print(f"  ⚠ Warning: No includes found (standalone config)")
-                      warnings += 1
-                  
-                  # Check for common sections
-                  if 'repos' in config:
-                      print(f"  ✓ Has 'repos' section with {len(config['repos'])} repo(s)")
-                  
-                  if 'machine' in config:
-                      print(f"  ✓ Machine: {config['machine']}")
-                  
-                  if 'distro' in config:
-                      print(f"  ✓ Distro: {config['distro']}")
-                  
-                  passed += 1
-                  print()
-                  
-              except yaml.YAMLError as e:
-                  print(f"  ✗ YAML parsing error: {e}")
-                  failed += 1
-                  print()
-              except Exception as e:
-                  print(f"  ✗ Unexpected error: {e}")
-                  failed += 1
-                  print()
-
-          print("=" * 60)
-          print("Validation Summary")
-          print("=" * 60)
-          print(f"Passed: {passed}")
-          print(f"Failed: {failed}")
-          print(f"Warnings: {warnings}")
-          print()
-
-          if failed > 0:
-              print("❌ KAS configuration validation failed!")
-              sys.exit(1)
-          else:
-              print("✅ All KAS configurations are structurally valid!")
-              if warnings > 0:
-                  print(f"⚠  {warnings} warning(s) found")
-          PYEOF
-      
       - name: Run validation
-        run: python3 validate_kas.py
+        run: python3 ci/checks/validate_kas_configs.py
 
   validate-kas-schema:
     name: Validate KAS Schema Versions
@@ -291,68 +133,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install PyYAML
       
-      - name: Create schema validation script
-        run: |
-          cat > check_schema.py << 'PYEOF'
-          import yaml
-          import os
-          import glob
-
-          # Find all YAML files
-          yaml_files = []
-          for pattern in ['*.yml', '*.yaml']:
-              yaml_files.extend(glob.glob(pattern))
-              yaml_files.extend(glob.glob(f'**/{pattern}', recursive=True))
-
-          # Filter out unwanted paths - consistent with first job
-          excluded_dirs = ['.git/', 'venv/', 'build', 'archived/', 'layers/']
-          yaml_files = [f for f in yaml_files 
-                        if not any(f.startswith(exc) for exc in excluded_dirs)]
-
-          version_stats = {}
-          files_with_version = []
-          files_without_version = []
-
-          for yaml_file in yaml_files:
-              try:
-                  with open(yaml_file, 'r') as f:
-                      data = yaml.safe_load(f)
-                      
-                  if data and isinstance(data, dict) and 'header' in data:
-                      if 'version' in data['header']:
-                          version = data['header']['version']
-                          files_with_version.append((yaml_file, version))
-                          version_stats[version] = version_stats.get(version, 0) + 1
-                      else:
-                          files_without_version.append(yaml_file)
-              except Exception as e:
-                  print(f"Warning: Could not parse {yaml_file}: {e}")
-
-          print("=" * 60)
-          print("KAS Schema Version Report")
-          print("=" * 60)
-          print()
-
-          if version_stats:
-              print("Version Distribution:")
-              for version in sorted(version_stats.keys()):
-                  print(f"  Version {version}: {version_stats[version]} file(s)")
-              print()
-
-          if files_without_version:
-              print(f"Files without version header: {len(files_without_version)}")
-              for f in files_without_version:
-                  print(f"  - {f}")
-              print()
-
-          print(f"Total files with KAS header: {len(files_with_version)}")
-          print(f"Total files checked: {len(yaml_files)}")
-          print()
-          print("✅ KAS schema version check complete!")
-          PYEOF
-      
       - name: Check KAS schema versions
-        run: python3 check_schema.py
+        run: python3 ci/checks/kas_schema_report.py
 
   validate-bsp-tool:
     name: Validate BSP Tool Commands
@@ -376,37 +158,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       
-      - name: Test bsp list command
-        run: |
-          echo "Testing 'bsp list' command..."
-          bsp --local list
-          echo "✓ bsp list command works"
-      
-      - name: Test bsp containers command
-        run: |
-          echo "Testing 'bsp containers' command..."
-          bsp --local containers
-          echo "✓ bsp containers command works"
-      
-      - name: Test bsp export command
-        run: |
-          echo "Testing 'bsp export' command on first available BSP..."
-          # Get first BSP name from list
-          FIRST_BSP=$(bsp --local list 2>/dev/null | grep '^-' | head -1 | cut -d':' -f1 | sed 's/^- //')
-          if [ -n "$FIRST_BSP" ]; then
-            echo "Exporting configuration for: $FIRST_BSP"
-            bsp --local export "$FIRST_BSP" > /tmp/export_test.yml 2>&1 || true
-            if [ -s /tmp/export_test.yml ]; then
-              echo "✓ bsp export command works"
-              head -20 /tmp/export_test.yml
-            else
-              echo "⚠ bsp export may require network access (skipping validation)"
-              echo "✓ bsp export command is available"
-            fi
-          else
-            echo "✗ No BSPs found to test export"
-            exit 1
-          fi
+      - name: Test bsp commands (list, containers, export)
+        run: bash ci/checks/test_bsp_commands.sh
 
   validate-kas-checkout:
     name: Validate KAS Checkout
