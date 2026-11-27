@@ -76,6 +76,25 @@ class MainTest(unittest.TestCase):
             self.assertIn("task.logissue type=error", out)
             self.assertFalse(os.path.exists(path))
 
+    def test_azure_token_adds_dev_azure_com(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "netrc")
+            rc, out = self.run_main({"GITHUB_FETCH_TOKEN": "gh", "AZURE_DEVOPS_FETCH_TOKEN": "az"}, path)
+            self.assertEqual(rc, 0)
+            with open(path) as f:
+                text = f.read()
+            self.assertIn("machine github.com\nlogin x-access-token\npassword gh\n", text)
+            self.assertIn("machine dev.azure.com\nlogin azure-pipelines\npassword az\n", text)
+            self.assertIn("NETRC_FILE", out)
+
+    def test_azure_token_alone(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "netrc")
+            rc, _ = self.run_main({"AZURE_DEVOPS_FETCH_TOKEN": "az"}, path)
+            self.assertEqual(rc, 0)
+            with open(path) as f:
+                self.assertEqual(f.read(), "machine dev.azure.com\nlogin azure-pipelines\npassword az\n")
+
     def test_usage(self):
         with redirect_stdout(io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
             self.assertEqual(sgn.main(["x"]), 2)
