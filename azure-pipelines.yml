@@ -36,6 +36,21 @@
 # repos: kas adds an unknown repo to the build. Deploy is skipped, so
 # artifacts from unreviewed revisions are never published.
 #
+# "Fetch layers from pre-production repositories" builds the selection with
+# the layers from the Azure Repos where work and code reviews happen, instead
+# of their GitHub copies. ci/azure/overlay/preprod-repos.yaml lists them by
+# kas repo name; each listed repo the preset uses gets a URL-only override in
+# the CI overlay, so the registry's branch/commit pins are kept (they must
+# exist in the pre-production repo). "Repo overrides" of the form
+# <repo>@<ref> then select another revision of the pre-production repo.
+# Layers are fetched over HTTPS with System.AccessToken (netrc), so the
+# project's Build Service identity needs Read on those repositories. If the
+# project setting "Protect access to repositories in YAML pipelines" is on,
+# they must also be declared under resources.repositories and referenced by
+# the BuildBSP job ('uses: repositories:'); if they live in another project,
+# "Limit job authorization scope to current project" must be off. Deploy is
+# skipped, so artifacts from unreviewed revisions are never published.
+#
 # "Build target" overrides the BitBake target(s) the registry defines for the
 # selected presets ('bsp build <preset> --target <name>'), e.g. an image or a
 # single recipe such as linux-imx. Blank builds the registry targets. It only
@@ -221,6 +236,10 @@ parameters:
     displayName: "Repo overrides: kas repo specs separated by spaces, e.g. meta-x@feature/y poky@commit:<sha> (blank = none; disables deploy)"
     type: string
     default: " "
+  - name: preprod
+    displayName: "Fetch layers from pre-production repositories (Azure Repos, ci/azure/overlay/preprod-repos.yaml; disables deploy)"
+    type: boolean
+    default: false
   - name: target
     displayName: "Build target: BitBake image or recipe passed as 'bsp build --target' (blank = registry targets)"
     type: string
@@ -241,6 +260,8 @@ variables:
   BSP_CACHE_ROOT: ${{ parameters.cacheRoot }}
   # Repo override specs added to the CI overlay by setup_overlay.py.
   REPO_OVERRIDES: ${{ parameters.repoOverrides }}
+  # Pre-production repositories for the CI overlay (setup_overlay.py).
+  BSP_PREPROD: ${{ parameters.preprod }}
   # BitBake target override for 'bsp build --target' (blank = registry targets).
   BSP_TARGET: ${{ parameters.target }}
 
@@ -364,6 +385,10 @@ jobs:
         - script: echo "##vso[task.logissue type=warning]Deploy is skipped because repo overrides are set ($(REPO_OVERRIDES))."
           displayName: 'Deploy skipped (repo overrides)'
 
+      - ${{ if and(eq(parameters.deploy, true), eq(parameters.preprod, true)) }}:
+        - script: echo "##vso[task.logissue type=warning]Deploy is skipped because layers are fetched from pre-production repositories."
+          displayName: 'Deploy skipped (pre-production repositories)'
+
   # -----------------------------------------------------------------------------
   # Job 2: Build each BSP variant in parallel
   # -----------------------------------------------------------------------------
@@ -409,11 +434,15 @@ jobs:
       # Credentials for private GitHub layers (see the header): writes a
       # netrc with the secret GITHUB_FETCH_TOKEN and exports NETRC_FILE,
       # which kas-container hands to kas and BitBake. No-op when unset.
+      # With pre-production repositories it also holds System.AccessToken
+      # for dev.azure.com.
       - script: python3 ci/azure/setup_github_netrc.py "$(Agent.TempDirectory)/github-netrc"
-        displayName: 'Set up GitHub credentials for private layers'
+        displayName: 'Set up credentials for private layers'
         env:
           # Secret variables are not exposed to scripts unless mapped.
           GITHUB_FETCH_TOKEN: $(GITHUB_FETCH_TOKEN)
+          ${{ if eq(parameters.preprod, true) }}:
+            AZURE_DEVOPS_FETCH_TOKEN: $(System.AccessToken)
 
       # Fetch the layers and validate the configuration first, with retries:
       # git/network hiccups are cheap to repeat here, unlike a full build.
@@ -465,11 +494,12 @@ jobs:
             artifact: 'scan-$(BSP_NAME)-$(System.JobAttempt)'
 
       # Upload artifacts of this preset. The step is only added to the run
-      # when "Deploy artifacts" is ticked and no repo overrides are set, and
+      # when "Deploy artifacts" is ticked, no repo overrides are set and no
+      # pre-production repositories are used, and
       # only runs if the build passed.
       # The index is refreshed once by the UpdateIndex job instead of by
       # every parallel build job.
-      - ${{ if and(eq(parameters.deploy, true), eq(parameters.checkoutOnly, false), eq(replace(parameters.repoOverrides, ' ', ''), '')) }}:
+      - ${{ if and(eq(parameters.deploy, true), eq(parameters.checkoutOnly, false), eq(replace(parameters.repoOverrides, ' ', ''), ''), eq(parameters.preprod, false)) }}:
         - script: |
             set -e
             case "$AZURE_STORAGE_CONNECTION_STRING" in
@@ -558,7 +588,7 @@ jobs:
   # after all builds (also when some of them failed, so successful uploads
   # still show up). Only present when "Deploy artifacts" is ticked.
   # -----------------------------------------------------------------------------
-  - ${{ if and(eq(parameters.deploy, true), eq(parameters.checkoutOnly, false), eq(replace(parameters.repoOverrides, ' ', ''), '')) }}:
+  - ${{ if and(eq(parameters.deploy, true), eq(parameters.checkoutOnly, false), eq(replace(parameters.repoOverrides, ' ', ''), ''), eq(parameters.preprod, false)) }}:
     - job: UpdateIndex
       displayName: "Update artifact index"
       dependsOn: BuildBSP
@@ -610,4 +640,4 @@ jobs:
           SYSTEM_ACCESSTOKEN: $(System.AccessToken)
           CHECK_ONLY: ${{ parameters.checkoutOnly }}
           BSP_TARGET: ${{ parameters.target }}
-          DEPLOY: ${{ and(eq(parameters.deploy, true), eq(replace(parameters.repoOverrides, ' ', ''), '')) }}
+          DEPLOY: ${{ and(eq(parameters.deploy, true), eq(replace(parameters.repoOverrides, ' ', ''), ''), eq(parameters.preprod, false)) }}
