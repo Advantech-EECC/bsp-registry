@@ -98,6 +98,30 @@ class PreprodListTest(unittest.TestCase):
         self.assertFalse(NOT_YET_IN_REGISTRY & names, "NOT_YET_IN_REGISTRY is stale")
 
 
+class PipelineResourcesTest(unittest.TestCase):
+    """azure-pipelines.yml declares and uses exactly the listed repositories.
+
+    With "Protect access to repositories in YAML pipelines" System.AccessToken
+    only reaches repositories the run references.
+    """
+
+    def test_resources_and_uses_match_list(self):
+        import re
+
+        with open(os.path.join(ROOT, "azure-pipelines.yml"), encoding="utf-8") as f:
+            text = f.read()
+        expected = {}
+        for url in pr.load_list(os.path.join(ROOT, pr.PREPROD_LIST)).values():
+            m = re.search(r"/_git/([^/]+)$", pr.https_url(url))
+            self.assertIsNotNone(m, url)
+            expected[m.group(1).replace("-", "_")] = m.group(1)
+        declared = dict(re.findall(
+            r"- repository: (preprod_\w+)\s+type: git\s+name: EECC_Internal/(\S+)", text))
+        self.assertEqual(declared, expected)
+        uses = text.split("uses:\n        repositories:\n", 1)[1].split("\n\n", 1)[0]
+        self.assertEqual(sorted(re.findall(r"- (preprod_\w+)", uses)), sorted(expected))
+
+
 def bsp_available():
     try:
         import bsp.bsp_manager  # noqa: F401
