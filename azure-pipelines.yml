@@ -59,7 +59,9 @@
 # affects the full build step, not "Check only".
 #
 # Every run ends with a "Run summary" job: a table of all selected presets
-# with result and duration on the run's Extensions tab. Logs of failed
+# with result, duration and BitBake statistics (tasks run vs. taken from
+# sstate, sstate reuse; ci/azure/build_stats.py) on the run's Extensions
+# tab, plus the artifact index URL when the run refreshed it. Logs of failed
 # presets are published as "failure-logs-<preset>-<attempt>" artifacts.
 #
 # Some presets use layers from private GitHub repositories (OTA features:
@@ -505,6 +507,19 @@ jobs:
           displayName: 'Run bsp build'
           condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
 
+        # BitBake task and sstate statistics from the cooker log, attached
+        # to this job for the run summary (also after a failed build).
+        - script: >-
+            python3 ci/azure/build_stats.py
+            "$(Build.SourcesDirectory)/build/$(BSP_NAME)"
+            "$(Agent.TempDirectory)/bsp-stats/$(BSP_NAME).json"
+          displayName: 'Collect build statistics'
+          condition: and(succeededOrFailed(), ne(variables['Build.Reason'], 'PullRequest'))
+          continueOnError: true
+          env:
+            PRESET: $(BSP_NAME)
+            ATTEMPT: $(System.JobAttempt)
+
       # CVE scan + SBOM of the built images. Runs before deploy so a scan
       # failure (finding at/above the selected severity) blocks the upload.
       - ${{ if and(eq(parameters.scan, true), eq(parameters.checkoutOnly, false)) }}:
@@ -639,14 +654,22 @@ jobs:
 
         - template: ci/azure/templates/install-bsp-tools.yml
 
+        # Prints "index.html → <url>"; the URL (without any query string,
+        # i.e. never a SAS token) is passed to the run summary.
         - script: |
-            set -e
+            set -eo pipefail
             case "$AZURE_STORAGE_CONNECTION_STRING" in
               ""|"\$("*)
                 echo "##vso[task.logissue type=error]Secret pipeline variable AZURE_STORAGE_CONNECTION_STRING is not set."
                 exit 1 ;;
             esac
-            bsp --local deploy index
+            OUT="$(Agent.TempDirectory)/deploy-index.txt"
+            bsp --local deploy index | tee "$OUT"
+            URL="$(sed -n 's/^index\.html → \(https\{0,1\}:\/\/[^?#[:space:]]*\).*/\1/p' "$OUT" | head -n 1)"
+            if [ -n "$URL" ]; then
+              echo "##vso[task.setvariable variable=INDEX_URL;isOutput=true]$URL"
+            fi
+          name: index
           displayName: 'Rebuild container index.html'
           env:
             AZURE_STORAGE_CONNECTION_STRING: $(AZURE_STORAGE_CONNECTION_STRING)
@@ -661,10 +684,15 @@ jobs:
     dependsOn:
       - GenerateMatrix
       - BuildBSP
+      - ${{ if and(eq(parameters.deploy, true), eq(parameters.checkoutOnly, false), eq(replace(parameters.repoOverrides, ' ', ''), ''), eq(parameters.preprod, false)) }}:
+        - UpdateIndex
     condition: always()
     timeoutInMinutes: 10
     variables:
       BSP_MATRIX: $[ dependencies.GenerateMatrix.outputs['generator.matrix'] ]
+      ${{ if and(eq(parameters.deploy, true), eq(parameters.checkoutOnly, false), eq(replace(parameters.repoOverrides, ' ', ''), ''), eq(parameters.preprod, false)) }}:
+        # Empty when the index was not refreshed (job skipped or failed).
+        INDEX_URL: $[ dependencies.UpdateIndex.outputs['index.INDEX_URL'] ]
     steps:
       - checkout: self
         fetchDepth: 1
