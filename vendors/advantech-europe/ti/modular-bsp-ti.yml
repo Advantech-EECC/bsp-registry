@@ -8,11 +8,11 @@ header:
 # The layer lives in a private GitHub repository, so the build host needs
 # GitHub credentials with read access to Advantech-EECC/meta-modular-bsp-ti
 # (Azure CI: the GITHUB_FETCH_TOKEN netrc, see ci/azure/setup_github_netrc.py).
-# The ECU-1270 board support is on the `scarthgap--fa1` branch.
+# The ECU-1270 board support is on the `scarthgap` branch.
 repos:
   meta-modular-bsp-ti:
     url: "https://github.com/Advantech-EECC/meta-modular-bsp-ti.git"
-    branch: "scarthgap--fa1"
+    branch: "scarthgap"
     path: "layers/meta-modular-bsp-ti"
     layers:
       .:

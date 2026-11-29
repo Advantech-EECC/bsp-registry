@@ -18,7 +18,7 @@ If you are looking for the **upstream TI** layer definitions and the TI EVMs, se
 
 - `modular-bsp-ti.yml`
   - Adds the Advantech overlay layer `meta-modular-bsp-ti` from the private GitHub repository
-    `https://github.com/Advantech-EECC/meta-modular-bsp-ti.git`, tracking the `scarthgap--fa1`
+    `https://github.com/Advantech-EECC/meta-modular-bsp-ti.git`, tracking the `scarthgap`
     branch (not pinned to a commit while board support is preliminary).
 - `adv-ti-11.01.02.01-scarthgap.yml`
   - Includes `vendors/ti/ti-scarthgap.yml` and `modular-bsp-ti.yml`, and pins `meta-ti` and
@@ -35,7 +35,7 @@ If you are looking for the **upstream TI** layer definitions and the TI EVMs, se
 |-------|--------|------|
 | `meta-ti` (`meta-ti-bsp`, `meta-ti-extras`) | `https://github.com/TexasInstruments/meta-ti.git` @ `0e2876e2` | TI BSP: `j722s-evm.conf`, `u-boot-ti-staging`, `linux-ti-staging`, k3r5 multiconfig |
 | `meta-arago` (`meta-arago-distro`, `meta-arago-extras`) | `https://github.com/TexasInstruments/meta-arago.git` @ `67c473bc` | `arago` distro, `tisdk-*` images |
-| `meta-modular-bsp-ti` | `https://github.com/Advantech-EECC/meta-modular-bsp-ti.git` (`scarthgap--fa1`, private) | Advantech machine configs, U-Boot and kernel patches, board devicetree |
+| `meta-modular-bsp-ti` | `https://github.com/Advantech-EECC/meta-modular-bsp-ti.git` (`scarthgap`, private) | Advantech machine configs, U-Boot and kernel patches, board devicetree |
 
 The overlay declares its own layer collection:
 
