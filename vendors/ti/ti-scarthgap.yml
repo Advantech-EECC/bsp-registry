@@ -27,3 +27,11 @@ repos:
       meta-arago-extras:
       # Required: meta-arago-distro lists meta-arago-test in LAYERDEPENDS.
       meta-arago-test:
+
+  # Required: packagegroup-arago-base and tisdk-default-image RDEPEND on
+  # docker, and meta-arago-distro lists virtualization-layer in LAYERDEPENDS
+  # at the generic pin. meta-virtualization is pinned by
+  # yocto/releases/scarthgap.yml but disabled by default in yocto/yocto.yaml.
+  meta-virtualization:
+    layers:
+      .:
