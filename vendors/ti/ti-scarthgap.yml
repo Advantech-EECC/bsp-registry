@@ -25,3 +25,5 @@ repos:
     layers:
       meta-arago-distro:
       meta-arago-extras:
+      # Required: meta-arago-distro lists meta-arago-test in LAYERDEPENDS.
+      meta-arago-test:
