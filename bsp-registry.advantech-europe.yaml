@@ -256,6 +256,13 @@ registry:
       releases: [scarthgap]
       vendor_release: adv-ti-11.01.02.01
       features: []
+      testing:
+        backend: direct-ssh
+        direct:
+          # Draft job: not yet run on hardware, see the TODO(draft) entries.
+          lava_job: vendors/advantech-europe/ti/test/jobs/ecu1270-2g-modbsp.yaml
+          # suites: [adv-context, adv-cpu, adv-ram, adv-thermal, adv-eth]   # optional subset
+          transport: { mode: ssh, user: root, strict_host_key_checking: false, known_hosts_file: /dev/null }
       build:
         path: build/modular-bsp-ecu1270-2g
     

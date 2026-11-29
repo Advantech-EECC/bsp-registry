@@ -1,0 +1,310 @@
+# LAVA Job Definition – Advantech ECU-1270 ModBSP Full QA Suite (DRAFT)
+# Board: ECU-1270-531A (2 GB), TI AM6734 (J722S), 4x Cortex-A53
+#
+# DRAFT: not yet run on hardware. Values come from the board devicetree
+# (meta-modular-bsp-ti, ecu1270-2g.dts) and the layer README feature table.
+# Entries marked "TODO(draft)" could not be confirmed from those sources and
+# must be checked on a running board before the job is used for QA.
+---
+device_type: advantech-ecu-1270
+job_name: "Advantech ECU-1270 ModBSP Full QA"
+visibility: public
+priority: medium
+
+timeouts:
+  job:
+    minutes: 60
+  action:
+    minutes: 5
+  connection:
+    minutes: 2
+
+metadata:
+  source: https://github.com/Advantech-EECC/modular-bsp-test-definitions
+  board: ECU-1270
+  bsp: ModBSP
+  cpu: Cortex-A53
+
+tags: []
+
+actions:
+
+  - test:
+      timeout:
+        minutes: 50
+      definitions:
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/context/context.yaml
+          name: adv-context
+          parameters:
+            DISTRO_ID: Arago
+            DISTRO_VER: ""
+            KERNEL_MIN_VER: 6.12       # Processor SDK 11.01 linux-ti-staging
+            CPU_MODEL: Cortex-A53
+            BIOS_DATE: ""
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/thermal/thermal.yaml
+          name: adv-thermal
+          parameters:
+            THERMAL_COUNT: 1           # TODO(draft): J722S VTM exposes several zones; count them
+            TZ0_DEV: thermal_zone0
+            TZ0_MIN: 10
+            TZ0_MAX: 70
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/cpu/cpu.yaml
+          name: adv-cpu
+          parameters:
+            CPU_MODEL: Cortex-A53
+            CPU_NPROC: 4
+            CPU_CSTATES: ""
+            # TODO(draft): read the OPP table from scaling_available_frequencies
+            # CPU_SCALING_MIN: 200000
+            CPU_SCALING_MAX: 1400000   # AM6734 Cortex-A53 max 1.4 GHz
+            # CPU_SCALING_GOVERNORS: "performance powersave"
+            # CPU_SUSPENSION_STATES: "freeze mem"
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/ram/ram.yaml
+          name: adv-ram
+          parameters:
+            RAM_SLOT_COUNT: 1
+            RAM_SLOT0_SIZE: 2048       # Expected slot 0 size in MB (2 GB variant)
+            RAM_SLOT0_SPEED: ""        # Expected slot 0 speed in MT/s (empty = skip)
+            RAM_MIN_AVAIL: 1800        # TODO(draft): MemTotal minus R5F/C7x/OP-TEE carve-outs
+            RAM_STABILITY_TIMEOUT: 600
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/disk/disk.yaml
+          name: adv-disk
+          parameters:
+            DISK_COUNT: 2
+            DISK_ROOTFS_MOUNT: "/dev/mmcblk1p2:rw:SD /dev/mmcblk0p2:rw:MMC"
+            # sdhci0 (mmc0 alias) – on-board eMMC
+            DISK0_DEV: /dev/mmcblk0
+            DISK0_TYPE: MMC
+            DISK0_SECTORS: 0           # TODO(draft): fill in the eMMC size in sectors
+            DISK0_MIN_RS: 100
+            DISK0_MIN_WS: 20
+            # sdhci1 (mmc1 alias) – SD card slot
+            DISK1_DEV: /dev/mmcblk1
+            DISK1_TYPE: SD
+            DISK1_SECTORS: 0
+            DISK1_MIN_RS: 20
+            DISK1_MIN_WS: 10
+            # NVMe on the M.2 slot (PCIe) is not counted: no drive is fitted by default.
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/eth/eth.yaml
+          name: adv-eth
+          parameters:
+            ETH_COUNT: 2
+            IPERF3_SERVER_IP: ""
+            IPERF3_DURATION: 5
+            # CPSW3G port 1 – DP83867 PHY @0, RGMII
+            ETH0_DEV: eth0
+            ETH0_BUS: soc
+            ETH0_BUS_ID: 8000000
+            ETH0_LINK: 1000
+            ETH0_WOL_FEATURED: ""      # TODO(draft): check `ethtool eth0` "Supports Wake-on"
+            ETH0_WOL_WAKEUP: ""
+            ETH0_MIN_TX_SPEED: 700
+            ETH0_MIN_RX_SPEED: 700
+            # CPSW3G port 2 – DP83867 PHY @9, RGMII
+            ETH1_DEV: eth1
+            ETH1_BUS: soc
+            ETH1_BUS_ID: 8000000
+            ETH1_LINK: 1000
+            ETH1_WOL_FEATURED: ""      # TODO(draft): check `ethtool eth1` "Supports Wake-on"
+            ETH1_WOL_WAKEUP: ""
+            ETH1_MIN_TX_SPEED: 700
+            ETH1_MIN_RX_SPEED: 700
+            PING_IPV6_HOSTS: ""
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/uart/uart.yaml
+          name: adv-uart
+          parameters:
+            # WKUP UART0 (ttyS0) is reserved for the Device Manager firmware and not listed.
+            # UART1-6 are RS-485 (rts-gpios, linux,rs485-enabled-at-boot-time): half-duplex,
+            # so the 2-wire loopback is skipped. TODO(draft): fill in the COM port references.
+            UART_COUNT: 7
+            # main_uart0 / ttyS2 – Linux console via USB-C (stdout-path=&main_uart0)
+            UART0_DEV: /dev/ttyS2
+            UART0_BUS: soc
+            UART0_BUS_ID: 2800000
+            UART0_HWFC: "n"
+            UART0_DEBUG_CONSOLE: "y"
+            UART0_LOOPBACK_TEST: skip
+            UART0_REFERENCE: UART0-USB-C
+            # main_uart1 / ttyS3 – RS-485
+            UART1_DEV: /dev/ttyS3
+            UART1_BUS: soc
+            UART1_BUS_ID: 2810000
+            UART1_HWFC: "n"
+            UART1_DEBUG_CONSOLE: "n"
+            UART1_LOOPBACK_TEST: skip
+            UART1_REFERENCE: UART1
+            # main_uart2 / ttyS4 – RS-485
+            UART2_DEV: /dev/ttyS4
+            UART2_BUS: soc
+            UART2_BUS_ID: 2820000
+            UART2_HWFC: "n"
+            UART2_DEBUG_CONSOLE: "n"
+            UART2_LOOPBACK_TEST: skip
+            UART2_REFERENCE: UART2
+            # main_uart3 / ttyS5 – RS-485
+            UART3_DEV: /dev/ttyS5
+            UART3_BUS: soc
+            UART3_BUS_ID: 2830000
+            UART3_HWFC: "n"
+            UART3_DEBUG_CONSOLE: "n"
+            UART3_LOOPBACK_TEST: skip
+            UART3_REFERENCE: UART3
+            # main_uart4 / ttyS6 – RS-485
+            UART4_DEV: /dev/ttyS6
+            UART4_BUS: soc
+            UART4_BUS_ID: 2840000
+            UART4_HWFC: "n"
+            UART4_DEBUG_CONSOLE: "n"
+            UART4_LOOPBACK_TEST: skip
+            UART4_REFERENCE: UART4
+            # main_uart5 / ttyS7 – RS-485
+            UART5_DEV: /dev/ttyS7
+            UART5_BUS: soc
+            UART5_BUS_ID: 2850000
+            UART5_HWFC: "n"
+            UART5_DEBUG_CONSOLE: "n"
+            UART5_LOOPBACK_TEST: skip
+            UART5_REFERENCE: UART5
+            # main_uart6 / ttyS8 – RS-485
+            UART6_DEV: /dev/ttyS8
+            UART6_BUS: soc
+            UART6_BUS_ID: 2860000
+            UART6_HWFC: "n"
+            UART6_DEBUG_CONSOLE: "n"
+            UART6_LOOPBACK_TEST: skip
+            UART6_REFERENCE: UART6
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/i2c/i2c.yaml
+          name: adv-i2c
+          parameters:
+            # I2C4 is not supported by the BSP yet (layer README), so it is not listed.
+            I2C_COUNT: 2
+            # wkup_i2c0 (i2c1 alias) – PMIC / board management
+            I2C0_DEV: /dev/i2c-1
+            I2C0_CONTROLLER: 2b200000.i2c
+            I2C0_REFERENCE: ""
+            # main_i2c3 (i2c3 alias) – TPM @0x2e, S-35390A RTC @0x30
+            I2C1_DEV: /dev/i2c-3
+            I2C1_CONTROLLER: 20030000.i2c
+            I2C1_REFERENCE: ""
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/spi/spi.yaml
+          name: adv-spi
+          parameters:
+            # main_spi0 carries only the FM25V10 FRAM, bound to the at25/fm25 driver
+            # (no spidev node). TODO(draft): decide whether the FRAM gets its own check.
+            SPI_COUNT: 0
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/npu/npu.yaml
+          name: adv-npu
+          parameters:
+            # J722S accelerates AI on the C7x DSP + MMA (remoteproc), not on a
+            # /dev/galcore-style NPU, so this definition does not apply as is.
+            NPU_COUNT: 0
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/gpio/gpio.yaml
+          name: adv-gpio
+          parameters:
+            GPIO_COUNT: 0
+            GPIO_PINS: ""
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/usb/usb.yaml
+          name: adv-usb
+          parameters:
+            # USB is still pending in the BSP (layer README).
+            # TODO(draft): add the USB 3.0 port once it enumerates.
+            USB_DEV_COUNT: 0
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/rtc/rtc.yaml
+          name: adv-rtc
+          parameters:
+            # Two RTCs: the SoC RTC (wkup_rtc0, ti,am62-rtc, enabled in the SoC
+            # dtsi) and the battery-backed S-35390A on main_i2c3 @0x30.
+            # TODO(draft): confirm which one probes as rtc0 and which can wake.
+            RTC_COUNT: 2
+            RTC0_DEV: /dev/rtc0
+            RTC0_WAKEUP: enabled
+            RTC1_DEV: /dev/rtc1
+            RTC1_WAKEUP: disabled
+            RTC_SUSPEND_DEV: /dev/rtc0
+            RTC_SUSPEND_SLEEP_STATE: mem
+            RTC_SUSPEND_WAKE_SLEEP_S: skip
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/watchdog/watchdog.yaml
+          name: adv-watchdog
+          parameters:
+            # main_rti0-3 (ti,j7-rti-wdt, enabled in the SoC dtsi; main_rti15 is
+            # disabled by the board DTS) plus the external ADM706S via
+            # linux,wdt-gpio. TODO(draft): confirm the count and numbering.
+            WATCHDOG_COUNT: 5
+            WATCHDOG0_DEV: /dev/watchdog0
+            WATCHDOG1_DEV: /dev/watchdog1
+            WATCHDOG2_DEV: /dev/watchdog2
+            WATCHDOG3_DEV: /dev/watchdog3
+            WATCHDOG4_DEV: /dev/watchdog4
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/tpm/tpm.yaml
+          name: adv-tpm
+          parameters:
+            # ST33HTPH2X32AHD5 on main_i2c3 @0x2e (tpm_tis_i2c)
+            TPM_COUNT: 1
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/optee/optee.yaml
+          name: adv-optee
+          parameters:
+            OPTEE_DEV: /dev/tee0

@@ -29,6 +29,16 @@ If you are looking for the **upstream TI** layer definitions and the TI EVMs, se
 - `machine/ecu1270-2g.yml`
   - Sets `machine: "ecu1270-2g"` for the Advantech ECU-1270-531A (2 GB).
 
+### Test jobs
+
+- `test/jobs/ecu1270-2g-modbsp.yaml`
+  - **Draft** LAVA job for the
+    [modular BSP test definitions](https://github.com/Advantech-EECC/modular-bsp-test-definitions),
+    used by the preset's `direct-ssh` testing backend. Values come from the board devicetree and
+    have not been checked on hardware yet; entries marked `TODO(draft)` need confirming on a
+    running board (thermal zones, CPU OPPs, eMMC size, Wake-on-LAN, COM port names, RTC and
+    watchdog numbering).
+
 ## Layer stack
 
 | Layer | Source | Role |
@@ -98,6 +108,9 @@ bsp build modular-bsp-ecu1270-2g-scarthgap
 
 # Enter an interactive build shell
 bsp shell modular-bsp-ecu1270-2g-scarthgap
+
+# Run the (draft) QA job against a board reachable over SSH
+bsp test modular-bsp-ecu1270-2g-scarthgap --ssh-host <board-ip>
 ```
 
 ## References
