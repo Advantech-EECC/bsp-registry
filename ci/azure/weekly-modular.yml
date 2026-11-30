@@ -1,0 +1,71 @@
+# Weekly Modular BSP build, all releases.
+#
+# Every Friday at 17:00 UTC (18:00 CET / 19:00 CEST) this pipeline checks
+# whether bsp-registry (definition 29) has queued or running builds. If it
+# does, the weekly build is skipped with a warning. Otherwise a run of
+# bsp-registry is queued on main with the Modular group and every release
+# selected, and stopOnFailure disabled so that every preset reports.
+#
+# Requirements: the project build service identity needs the
+# "Queue builds" permission on the bsp-registry pipeline.
+
+trigger: none
+pr: none
+
+schedules:
+- cron: "0 17 * * 5"
+  displayName: Weekly Modular BSP, all releases
+  branches:
+    include:
+    - main
+  always: true
+
+variables:
+  targetDefinitionId: 29
+  targetBranch: refs/heads/main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- checkout: none
+
+- bash: |
+    set -euo pipefail
+    api="$(System.CollectionUri)$(System.TeamProject)/_apis"
+    auth="Authorization: Bearer ${SYSTEM_ACCESSTOKEN}"
+
+    active=$(curl -sfS -H "$auth" \
+      "$api/build/builds?definitions=$(targetDefinitionId)&statusFilter=inProgress,notStarted&api-version=7.1" \
+      | jq '.count')
+
+    if [ "$active" -gt 0 ]; then
+      echo "##vso[task.logissue type=warning]bsp-registry has $active queued/running build(s); weekly Modular build skipped."
+      exit 0
+    fi
+
+    body=$(jq -n --arg ref "$(targetBranch)" '{
+      resources: { repositories: { self: { refName: $ref } } },
+      templateParameters: {
+        groupModular:  "true",
+        relKirkstone:  "true",
+        relMickledore: "true",
+        relNanbield:   "true",
+        relScarthgap:  "true",
+        relStyhead:    "true",
+        relWalnascar:  "true",
+        relWhinlatter: "true",
+        relWrynose:    "true",
+        stopOnFailure: "false"
+      }
+    }')
+
+    run=$(curl -sfS -X POST -H "$auth" -H "Content-Type: application/json" \
+      -d "$body" \
+      "$api/pipelines/$(targetDefinitionId)/runs?api-version=7.1")
+
+    echo "Queued bsp-registry run $(echo "$run" | jq -r '.id') ($(echo "$run" | jq -r '.name'))"
+    echo "$run" | jq -r '._links.web.href'
+  displayName: Queue weekly Modular BSP build if idle
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
