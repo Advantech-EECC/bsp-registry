@@ -6,7 +6,3 @@ header:
 repos:
   meta-modular-bsp-nxp:
     commit: "84ff5e5b5de0677e5d49e6d42e3b4390e1d956d1"
-
-  meta-nxp-security-reference-design:
-    branch: "styhead-6.12.3-1.0.0"
-    commit: "8f8264146cb639a6eee13da463560c5e7a893fb2"

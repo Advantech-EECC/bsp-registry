@@ -6,7 +6,3 @@ header:
 repos:
   meta-modular-bsp-nxp:
     commit: "6813583c3cdb167c55ce7c5d3ef3189f2e24ec60"
-
-  meta-nxp-security-reference-design:
-    branch: "scarthgap-6.6.23-2.0.0"
-    commit: "b9ddc151c452ae09232f5d5cb5c8e52a77617f6e"

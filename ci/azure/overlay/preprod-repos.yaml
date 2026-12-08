@@ -13,8 +13,6 @@
 # Keys must be repo names of the registry (ci/azure/tests/test_preprod_repos.py).
 
 repos:
-  # Not used by any preset yet; picked up automatically once a kas file
-  # defines the repo under this name.
   meta-modular-bsp-extra: git@ssh.dev.azure.com:v3/AdvEECC/EECC_Internal/preprod-meta-modular-bsp-extra
   meta-modular-bsp-nxp: git@ssh.dev.azure.com:v3/AdvEECC/EECC_Internal/preprod-meta-modular-bsp-nxp
   meta-modular-bsp-ota: git@ssh.dev.azure.com:v3/AdvEECC/EECC_Internal/preprod-meta-modular-bsp-ota

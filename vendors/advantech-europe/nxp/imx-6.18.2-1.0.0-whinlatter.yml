@@ -6,7 +6,3 @@ header:
 repos:
   meta-modular-bsp-nxp:
     commit: "f54da88c938877315ba22b3fc3faa4a4fc12c53a"
-
-  meta-nxp-security-reference-design:
-    branch: "whinlatter-6.18.2-1.0.0-adv"
-    commit: "8884749909a105b24eb1ee6e66e2ad2ac0823733"

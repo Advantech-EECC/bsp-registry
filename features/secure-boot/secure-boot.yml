@@ -1,14 +1,9 @@
 header:
   version: 14
 
-# Enable the meta-secure-boot sublayer from meta-nxp-security-reference-design.
-# The layer is disabled by default in vendors/advantech-europe/nxp/modular-bsp-nxp.yml;
-# this feature overrides that entry to activate it.
-repos:
-  meta-nxp-security-reference-design:
-    layers:
-      meta-secure-boot:
-
+# Generic part of the secure-boot feature. The SoC-specific signing layer and
+# its settings come from the vendor override, e.g.
+# vendors/nxp/features/secure-boot/imx-secure-boot.yml for NXP i.MX.
 local_conf_header:
   secure-boot: |
     DISTRO_FEATURES:append = " secure-boot"

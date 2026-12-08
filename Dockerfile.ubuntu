@@ -67,9 +67,9 @@ RUN if [ -n "${TAR_VERSION}" ]; then \
         apt-mark hold tar; \
     fi
 
-# NXP secure boot signing (ubuntu-22.04-csb): imx_signer from
-# meta-nxp-security-reference-design uses SPSDK to build and sign AHAB
-# containers. CST itself is proprietary and is bind-mounted, not installed.
+# NXP secure boot signing (ubuntu-22.04-csb*): SPSDK, the optional AHAB
+# signing backend of meta-secure-boot-nxp (SIG_TOOL_PATH=/usr/local/bin).
+# The default backend, CST, is proprietary and bind-mounted, not installed.
 ARG SECURE_BOOT=""
 RUN if [ -n "${SECURE_BOOT}" ]; then \
         apt-get update -o Acquire::Retries=3 && \

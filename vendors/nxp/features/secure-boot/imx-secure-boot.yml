@@ -1,18 +1,25 @@
 header:
   version: 14
 
+# NXP i.MX secure boot (HABv4 on i.MX8M, AHAB on i.MX8QM/8X/8ULP/9) with
+# Advantech's meta-secure-boot-nxp. It signs the bootloader and the kernel
+# and links imx-boot to the signed bootloader, so the .wic carries it.
+repos:
+  meta-modular-bsp-extra:
+    layers:
+      meta-secure-boot-nxp:
+
 local_conf_header:
   nxp-secure-boot-tools: |
     # Paths inside the build container; must match the volume mounts of the
-    # ubuntu-22.04-csb container in bsp-registry.yml.
+    # ubuntu-22.04-csb* containers in bsp-registry.yml.
     #   /opt/cst       <- $CST_TOOL_PATH  (NXP Code Signing Tool)
     #   /opt/sig-data  <- $CST_KEYS_PATH  (keys, certificates, csf_*.cfg)
     SIG_TOOL_PATH = "/opt/cst"
     SIG_DATA_ROOT = "/opt/sig-data"
 
-    # Pick the key set by signing scheme, mirroring the layer's hab.bbclass
-    # (HABv4 on i.MX8M, AHAB on i.MX8QM/8X/8ULP/8DXL/9), so one key store
-    # serves every board:
+    # Pick the key set by signing scheme, mirroring the layer's own hab4/ahab
+    # overrides (secure_boot.bbclass), so one key store serves every board:
     #   $CST_KEYS_PATH/hab4/  csf_hab4.cfg + keys/ + crts/
     #   $CST_KEYS_PATH/ahab/  csf_ahab.cfg + keys/ + crts/
     SIG_DATA_PATH = "${SIG_DATA_ROOT}"
@@ -20,10 +27,4 @@ local_conf_header:
     SIG_DATA_PATH:mx8qm-generic-bsp = "${SIG_DATA_ROOT}/ahab"
     SIG_DATA_PATH:mx8x-generic-bsp = "${SIG_DATA_ROOT}/ahab"
     SIG_DATA_PATH:mx8ulp-generic-bsp = "${SIG_DATA_ROOT}/ahab"
-    SIG_DATA_PATH:mx8dxl-generic-bsp = "${SIG_DATA_ROOT}/ahab"
     SIG_DATA_PATH:mx9-generic-bsp = "${SIG_DATA_ROOT}/ahab"
-
-    # The scarthgap branch of meta-nxp-security-reference-design predates
-    # SIG_TOOL_PATH/SIG_DATA_PATH and reads both the tool and csf_*.cfg from
-    # CST_PATH, so on scarthgap the key files must sit inside $CST_TOOL_PATH.
-    CST_PATH = "${SIG_TOOL_PATH}"

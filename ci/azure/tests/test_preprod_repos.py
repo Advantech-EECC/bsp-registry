@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 
 # Pre-production repos listed ahead of the registry (no kas file defines
 # them yet); anything else in the list must be a registry repo name.
-NOT_YET_IN_REGISTRY = {"meta-modular-bsp-extra"}
+NOT_YET_IN_REGISTRY = set()
 
 
 def write(root, rel, text):

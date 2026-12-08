@@ -474,13 +474,27 @@ registry:
       device: rom5721-2g-db5901
       releases: [walnascar]
       features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
+      # meta-secure-boot-nxp signs the regular images (bbappends), no
+      # separate *-secure-boot image recipes
       targets: 
-        - imx-image-core-secure-boot
-        - imx-image-multimedia-secure-boot
-        - imx-image-full-secure-boot
+        - imx-image-core
+        - imx-image-multimedia
+        - imx-image-full
       build:
         environment: "ubuntu-22.04-csb" # Use the secure boot build environment with necessary tools and keys
         path: build/modular-bsp-rom5721-2g-db5901-secureboot
+
+    - name: modular-bsp-rom5721-2g-db5901-secureboot-enc
+      description: "Advantech ROM-5721 DB5901 (i.MX8) with Secure Boot and rootfs encryption"
+      device: rom5721-2g-db5901
+      releases: [walnascar]
+      features: [systemd, security, virtualization, ipv6, root-login, rootfs-encryption]
+      targets: 
+        - core-image-minimal
+        - imx-image-core
+      build:
+        environment: "ubuntu-22.04-csb-enc" # Adds the factory key pair for the rootfs digest signature
+        path: build/modular-bsp-rom5721-2g-db5901-secureboot-enc
     
     # --- Advantech Europe Modular BSP ROM-5722 DB5901 ---
 

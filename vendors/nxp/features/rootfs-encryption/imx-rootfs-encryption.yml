@@ -1,0 +1,21 @@
+header:
+  version: 14
+
+# NXP i.MX root filesystem encryption with Advantech's meta-rootfs-enc-*
+# layers (on top of meta-secure-boot-nxp). The image ships a plain ext4 rootfs
+# plus a signed SHA-256 of it; on the first boot the initramfs creates a
+# per-board key protected by the SoC (CAAM on i.MX8, ELE/OP-TEE on i.MX9),
+# encrypts the rootfs in place with dm-crypt, verifies it and powers off.
+repos:
+  meta-modular-bsp-extra:
+    layers:
+      meta-rootfs-enc-core:
+      meta-rootfs-enc-nxp:
+
+local_conf_header:
+  nxp-rootfs-encryption: |
+    # Factory key pair (factory-signing.key.pem, factory-validation.pub.pem),
+    # mounted from $FACTORY_KEYS_PATH by the ubuntu-22.04-csb-enc container.
+    # Signs the rootfs digest (and the DTBs on HABv4); the public key goes
+    # into the initramfs.
+    FACTORY_KEYS_DIR = "/opt/factory-keys"

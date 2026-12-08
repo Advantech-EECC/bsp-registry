@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+# Generic part of the rootfs-encryption feature: intentionally empty. The
+# feature always pulls in secure-boot too (see bsp-registry.yml), and the
+# SoC-specific encryption layers come from the vendor override, e.g.
+# vendors/nxp/features/rootfs-encryption/imx-rootfs-encryption.yml.

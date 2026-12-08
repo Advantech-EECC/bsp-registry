@@ -8,8 +8,15 @@ repos:
     layers:
       .:
 
-  meta-nxp-security-reference-design:
-    url: "https://github.com/Advantech-EECC/meta-nxp-security-reference-design.git"
-    path: "layers/meta-nxp-security-reference-design"
+  # Advantech secure boot and rootfs encryption layers (scarthgap..wrynose
+  # from a single branch). Disabled here; the secure-boot and
+  # rootfs-encryption features enable them.
+  meta-modular-bsp-extra:
+    url: "https://github.com/Advantech-EECC/meta-modular-bsp-extra.git"
+    path: "layers/meta-modular-bsp-extra"
+    branch: "main"
+    commit: "2b85269513854067977c9355c9e9fe56a8d5bd33"
     layers:
-      meta-secure-boot: "disabled"
+      meta-secure-boot-nxp: "disabled"
+      meta-rootfs-enc-core: "disabled"
+      meta-rootfs-enc-nxp: "disabled"

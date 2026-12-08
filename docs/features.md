@@ -57,7 +57,8 @@ All registered features are `compatible_with: [yocto]`.
 | Slug | Fragment | Description |
 |------|----------|-------------|
 | `security` | [`yocto/features/security.yaml`](../yocto/features/security.yaml) | Hardening options (`meta-security`) |
-| `secure-boot` | [`features/secure-boot/secure-boot.yml`](../features/secure-boot/secure-boot.yml) | HAB/AHAB image signing. Overridden to [`vendors/nxp/features/secure-boot/imx-secure-boot.yml`](../vendors/nxp/features/secure-boot/imx-secure-boot.yml) for Advantech boards with NXP SoCs. See [secure-boot.md](secure-boot.md). |
+| `secure-boot` | [`features/secure-boot/secure-boot.yml`](../features/secure-boot/secure-boot.yml) | HAB/AHAB image signing. For Advantech boards with NXP SoCs, [`vendors/nxp/features/secure-boot/imx-secure-boot.yml`](../vendors/nxp/features/secure-boot/imx-secure-boot.yml) adds `meta-secure-boot-nxp`. See [secure-boot.md](secure-boot.md). |
+| `rootfs-encryption` | [`features/rootfs-encryption/rootfs-encryption.yml`](../features/rootfs-encryption/rootfs-encryption.yml) | Per-board dm-crypt rootfs encryption on first boot; includes `secure-boot`. For NXP, [`vendors/nxp/features/rootfs-encryption/imx-rootfs-encryption.yml`](../vendors/nxp/features/rootfs-encryption/imx-rootfs-encryption.yml) adds `meta-rootfs-enc-core` and `meta-rootfs-enc-nxp`. See [secure-boot.md](secure-boot.md#rootfs-encryption). |
 
 ### 1.5. OTA Update
 

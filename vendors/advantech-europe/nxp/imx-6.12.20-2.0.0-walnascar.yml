@@ -6,6 +6,3 @@ header:
 repos:
   meta-modular-bsp-nxp:
     commit: "0d5d0f463fc1251950f20f6b790d93f2c2aa2fd8"
-
-  meta-nxp-security-reference-design:
-    branch: "walnascar-6.12.20-2.0.0-adv"

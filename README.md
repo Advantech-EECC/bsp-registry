@@ -312,14 +312,17 @@ bsp build modular-bsp-ostree-rsb3720-scarthgap
 ### 2.1.4. Secure Boot Support
 
 NXP-based Advantech Europe boards support cryptographic boot-image signing via
-**HAB** (High Assurance Boot, i.MX8 family) and **AHAB** (Advanced High Assurance Boot,
-i.MX9 / i.MX95 family).
+**HAB** (High Assurance Boot, i.MX8M) and **AHAB** (Advanced High Assurance Boot,
+i.MX8X and i.MX9 / i.MX95), using Advantech's `meta-secure-boot-nxp` layer. The
+`rootfs-encryption` feature adds per-board, SoC-protected encryption of the root
+filesystem on top (`meta-rootfs-enc-*` layers).
 
 📖 **See [docs/secure-boot.md](docs/secure-boot.md)** for full instructions including:
 - Obtaining and configuring the NXP Code Signing Tool (CST)
 - Generating SRK keys and certificates
 - Required environment variables
 - Board fusing / provisioning procedures
+- Rootfs encryption (factory keys, first-boot flow)
 - CI / Azure Pipelines integration
 
 #### 2.1.4.1. Secure Boot Support Matrix
@@ -334,7 +337,6 @@ configuration:
 
 | Board              | SoC Family | Secure Boot | Support | Yocto Releases                        |
 |--------------------|-----------|-------------|:-------:|---------------------------------------|
-| ROM-2620 (ed91)    | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | ROM-5720 (db5901)  | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | ROM-5721 (db5901)  | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar         |
 | ROM-5721 1G        | i.MX8     | HAB         | ➕ | walnascar, whinlatter, wrynose        |
@@ -343,11 +345,13 @@ configuration:
 | RSB-3720           | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | RSB-3720 4G        | i.MX8     | HAB         | ➕ | walnascar, whinlatter, wrynose        |
 | RSB-3720 6G        | i.MX8     | HAB         | ➕ | walnascar, whinlatter, wrynose        |
+| ROM-2620 (ed91)    | i.MX8X    | AHAB        | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | ROM-2820 (ed93)    | i.MX9     | AHAB        | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | AOM-5521 A2        | i.MX95    | AHAB        | ➕ | walnascar, wrynose                       |
 
-The only secure-boot preset shipped today is `modular-bsp-rom5721-2g-db5901-secureboot`
-(walnascar). The listed releases are those for which the board has a preset that the
+The shipped presets are `modular-bsp-rom5721-2g-db5901-secureboot` (signing) and
+`modular-bsp-rom5721-2g-db5901-secureboot-enc` (signing + rootfs encryption), both for
+walnascar. The listed releases are those for which the board has a preset that the
 `secure-boot` feature can be added to.
 
 #### 2.1.4.2. Building Images with Secure Boot
@@ -359,6 +363,10 @@ export CST_KEYS_PATH=/opt/cst-keys  # hab4/ and ahab/ key sets, see docs/secure-
 
 # Build a signed image (example: ROM-5721, Walnascar release)
 bsp build  modular-bsp-rom5721-2g-db5901-secureboot-walnascar
+
+# Signed image with rootfs encryption: also needs the factory key pair
+export FACTORY_KEYS_PATH=/opt/factory-keys  # factory-signing.key.pem + factory-validation.pub.pem
+bsp build  modular-bsp-rom5721-2g-db5901-secureboot-enc-walnascar
 ```
 
 ## 2.2. Isar Build System Support

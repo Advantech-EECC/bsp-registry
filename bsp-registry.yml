@@ -126,7 +126,7 @@ containers:
         # Same tar pin as ubuntu-22.04 (pseudo / openat2 breakage, see Dockerfile)
         - name: "TAR_VERSION"
           value: "1.34+dfsg-1build3"
-        # Installs SPSDK, needed by imx_signer for AHAB (i.MX8X/8ULP/9) signing
+        # Installs SPSDK (optional AHAB signing backend; CST is the default)
         - name: "SECURE_BOOT"
           value: "1"
       volumes:
@@ -136,6 +136,28 @@ containers:
         # Signing keys, certificates and csf_*.cfg files (see docs/secure-boot.md)
         - host: $ENV{CST_KEYS_PATH}
           container: "/opt/sig-data/"
+  # Secure boot + rootfs encryption: as ubuntu-22.04-csb, plus the factory
+  # key pair used to sign the rootfs digest.
+  - ubuntu-22.04-csb-enc:
+      file: Dockerfile.ubuntu
+      image: "advantech/bsp-registry/ubuntu-22.04-csb/kas:5.5"
+      args:
+        - name: "DISTRO" 
+          value: "ubuntu:22.04"
+        - name: "KAS_VERSION"
+          value: "5.5"
+        - name: "TAR_VERSION"
+          value: "1.34+dfsg-1build3"
+        - name: "SECURE_BOOT"
+          value: "1"
+      volumes:
+        - host: $ENV{CST_TOOL_PATH}
+          container: "/opt/cst/"
+        - host: $ENV{CST_KEYS_PATH}
+          container: "/opt/sig-data/"
+        # factory-signing.key.pem + factory-validation.pub.pem
+        - host: $ENV{FACTORY_KEYS_PATH}
+          container: "/opt/factory-keys/"
   - debian-12:
       file: Dockerfile.debian
       image: "advantech/bsp-registry/debian-12/kas:5.5"
@@ -188,6 +210,15 @@ environments:
         value: "/opt/cst"  # Path inside the container where the signing tool is mounted
       - name: "SIG_DATA_PATH"
         value: "/opt/sig-data"  # Path inside the container where the signing keys are mounted
+  ubuntu-22.04-csb-enc:
+    container: ubuntu-22.04-csb-enc
+    variables:
+      - name: "SIG_TOOL_PATH"
+        value: "/opt/cst"
+      - name: "SIG_DATA_PATH"
+        value: "/opt/sig-data"
+      - name: "FACTORY_KEYS_DIR"
+        value: "/opt/factory-keys"  # Path inside the container where the factory key pair is mounted
   ubuntu-20.04:
     container: ubuntu-20.04
   debian-13:
@@ -811,6 +842,20 @@ registry:
             - vendor: nxp
               includes:
                 - vendors/nxp/features/secure-boot/imx-secure-boot.yml
+
+    - slug: rootfs-encryption
+      description: "Encrypt the root filesystem on first boot with a per-board, SoC-protected key (implies secure-boot)"
+      compatible_with: [yocto]   # This feature is only compatible with the Yocto framework
+      includes:
+        - features/secure-boot/secure-boot.yml
+        - features/rootfs-encryption/rootfs-encryption.yml
+      vendor_overrides:
+        - vendor: advantech-europe
+          soc_vendors:
+            - vendor: nxp
+              includes:
+                - vendors/nxp/features/secure-boot/imx-secure-boot.yml
+                - vendors/nxp/features/rootfs-encryption/imx-rootfs-encryption.yml
 
     - slug: virtualization
       description: "Enable virtualization features in the Yocto image"

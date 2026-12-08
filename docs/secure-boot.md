@@ -1,8 +1,10 @@
-# Secure Boot for Advantech Europe NXP Boards
+# Secure Boot and Rootfs Encryption for Advantech Europe NXP Boards
 
-This document describes how to enable and use the **`secure-boot`** BSP feature for
-Advantech Europe NXP-based boards. The feature activates boot-image signing via
-NXP's HAB (i.MX8 family) or AHAB (i.MX9 / i.MX95 family) technology.
+This document describes how to enable and use the **`secure-boot`** and
+**`rootfs-encryption`** BSP features for Advantech Europe NXP-based boards.
+`secure-boot` signs the boot images for NXP's HAB (i.MX8M) or AHAB (i.MX8QM/8X/8ULP
+and i.MX9) boot ROM. `rootfs-encryption` adds per-board encryption of the root
+filesystem on top of it.
 
 ---
 
@@ -16,6 +18,7 @@ NXP's HAB (i.MX8 family) or AHAB (i.MX9 / i.MX95 family) technology.
   - [Generating SRK Keys and Certificates](#generating-srk-keys-and-certificates)
 - [Environment Variables](#environment-variables)
 - [Building a Signed Image](#building-a-signed-image)
+- [Rootfs Encryption](#rootfs-encryption)
 - [Fusing / Provisioning the Board](#fusing--provisioning-the-board)
   - [i.MX8 HAB Fusing](#imx8-hab-fusing)
   - [i.MX9 / i.MX95 AHAB Fusing](#imx9--imx95-ahab-fusing)
@@ -38,9 +41,15 @@ ROM (immutable, on-chip)
               └─► Linux kernel       (optionally signed via IMA or UEFI Secure Boot)
 ```
 
-The `secure-boot` feature activates the `meta-secure-boot` Yocto layer from the
-`meta-nxp-security-reference-design` repository, which is already referenced (but
-disabled by default) in `vendors/advantech-europe/nxp/modular-bsp-nxp.yml`.
+The `secure-boot` feature activates Advantech's `meta-secure-boot-nxp` layer from
+[meta-modular-bsp-extra](https://github.com/Advantech-EECC/meta-modular-bsp-extra),
+which is referenced (disabled by default) in
+`vendors/advantech-europe/nxp/modular-bsp-nxp.yml`. It is a drop-in replacement for
+NXP's `meta-secure-boot` reference layer (same `SIG_TOOL_PATH` / `SIG_DATA_PATH`
+inputs). It extends the regular images rather than adding `*-secure-boot` image
+recipes: it signs the bootloader and the kernel, and points `imx-boot` at the
+signed bootloader so the `.wic` image carries it. One layer branch covers scarthgap
+through wrynose.
 
 ---
 
@@ -79,7 +88,6 @@ added to.
 
 | Board              | Support | Yocto releases                                    |
 |--------------------|:-------:|---------------------------------------------------|
-| ROM-2620 (ed91)    | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | ROM-5720 (db5901)  | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | ROM-5721 (db5901)  | ➕ | scarthgap, styhead, walnascar                     |
 | ROM-5721 1G        | ➕ | walnascar, whinlatter, wrynose                    |
@@ -89,15 +97,19 @@ added to.
 | RSB-3720 4G        | ➕ | walnascar, whinlatter, wrynose                    |
 | RSB-3720 6G        | ➕ | walnascar, whinlatter, wrynose                    |
 
-### i.MX9 / i.MX95 — AHAB
+### i.MX8X / i.MX9 / i.MX95 — AHAB
 
 | Board              | Support | Yocto releases                                    |
 |--------------------|:-------:|---------------------------------------------------|
+| ROM-2620 (ed91)    | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | ROM-2820 (ed93)    | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 | AOM-5521 (db2510)  | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
 
-The only secure-boot preset shipped today is `modular-bsp-rom5721-2g-db5901-secureboot`
-(walnascar).
+The shipped presets are `modular-bsp-rom5721-2g-db5901-secureboot` (signing) and
+`modular-bsp-rom5721-2g-db5901-secureboot-enc` (signing + rootfs encryption), both
+for walnascar. Known issues reported by the layer for `rootfs-encryption`: AOM-5521 A2
+(signing the large kernel+initramfs image fails), ROM-5620 on wrynose (memory-map
+conflict), RSB-3720 4G (minor memory-map issues).
 
 ---
 
@@ -166,18 +178,22 @@ host directories into the build container, chosen by these **host** variables:
 
 Both must be set and point to existing directories before `bsp build`. Inside the
 container, [`imx-secure-boot.yml`](../vendors/nxp/features/secure-boot/imx-secure-boot.yml)
-sets the BitBake variables read by `meta-nxp-security-reference-design`:
+sets the BitBake variables read by `meta-secure-boot-nxp`:
 
 | BitBake variable | Value                                  |
 |------------------|----------------------------------------|
 | `SIG_TOOL_PATH`  | `/opt/cst`                             |
 | `SIG_DATA_PATH`  | `/opt/sig-data/hab4` or `/opt/sig-data/ahab`, by SoC |
-| `CST_PATH`       | `/opt/cst` (only read by the scarthgap layer branch) |
+
+The container also has SPSDK installed. To sign AHAB images with SPSDK instead of
+CST, put an `spsdk_ahab.yaml` in the `ahab/` key set and set
+`SIG_TOOL_PATH = "/usr/local/bin"`. The layer recommends CST: SPSDK is very slow
+on the large kernel+initramfs images used by `rootfs-encryption`.
 
 ### Key store layout
 
-`SIG_DATA_PATH` is chosen per signing scheme, matching the layer's own
-`hab.bbclass`, so one key store serves every board:
+`SIG_DATA_PATH` is chosen per signing scheme, matching the layer's own `hab4` /
+`ahab` overrides, so one key store serves every board:
 
 ```
 $CST_KEYS_PATH/
@@ -185,24 +201,20 @@ $CST_KEYS_PATH/
 │   ├── csf_hab4.cfg
 │   ├── crts/
 │   └── keys/
-└── ahab/             # i.MX8QM/8X/8ULP/8DXL/9 (ROM-2620, ROM-2820, AOM-5521)
+└── ahab/             # i.MX8QM/8X/8ULP/9 (ROM-2620, ROM-2820, AOM-5521)
     ├── csf_ahab.cfg
     ├── crts/
     └── keys/
 ```
 
-If a `csf_*.cfg` is missing, the layer silently falls back to its **sample
-configuration**, so always check the signing log for the key paths actually used.
+If neither `csf_*.cfg` (with CST) nor `spsdk_ahab.yaml` (with SPSDK) is found, the
+build stops with `Missing: .../csf_*.cfg + .../linux64/bin/cst, ...`.
 
 The QA key sets in the internal `yocto-auto` repository (`image/demo/nxp-secure-boot/`)
 fit this layout: copy `hab4_rsa2048_sha256` to `hab4/` and
 `ahab_ecc256_sha256_no_ca_flag` to `ahab/`. Copy rather than symlink, because
 links pointing outside the mount are not visible inside the container. Those keys
 are for testing only. Never fuse a production board with them.
-
-> **scarthgap:** the scarthgap branch of the layer reads both the tool and the
-> `csf_*.cfg` files from `CST_PATH`. For scarthgap builds, put the key files for
-> the target SoC directly inside `$CST_TOOL_PATH`.
 
 ---
 
@@ -230,15 +242,56 @@ The generated KAS configuration already includes the secure-boot feature YAML fi
 when the feature is activated through the BSP registry. When running KAS outside the
 container, set `SIG_TOOL_PATH` and `SIG_DATA_PATH` in `local.conf` yourself.
 
-### Known limitation: signed bootloader not in the disk image
+### Output
 
-The layer deploys the signed bootloader as `signed-imx-boot-*` next to the image, but
-the `.wic` image still carries the **unsigned** `imx-boot`. Until this is fixed in
-the layer, write the signed bootloader to the boot medium at the SoC's offset after
-flashing, e.g. for i.MX8M:
+The `.wic` image already contains the signed bootloader (`imx-boot` is linked to
+`signed-imx-boot-*`), and on AHAB boards also the signed OS container
+`os_cntr_signed.bin`. Flash it as usual, e.g. `uuu -b sd_all <image>.wic.zst` or
+`bmaptool copy`.
+
+---
+
+## Rootfs Encryption
+
+The `rootfs-encryption` feature always includes `secure-boot` and adds the
+`meta-rootfs-enc-core` and `meta-rootfs-enc-nxp` layers. Use the
+`ubuntu-22.04-csb-enc` environment. It mounts the factory key pair in addition to
+CST and the signing keys:
+
+| Host variable       | Mounted at          | Contents |
+|---------------------|---------------------|----------|
+| `FACTORY_KEYS_PATH` | `/opt/factory-keys` | `factory-signing.key.pem`, `factory-validation.pub.pem` |
+
+`FACTORY_KEYS_DIR` points there. Generate the pair with
+`tools/gen-factory-signing-keys.sh` from meta-modular-bsp-extra. The private key signs
+the rootfs digest (and, on HABv4, the DTBs). The public key goes into the initramfs.
+
+How it works:
+
+1. **Build:** the image has a kernel with a built-in initramfs, a plain ext4 rootfs,
+   and a SHA-256 digest of that rootfs signed with the factory key.
+2. **First boot (factory):** the initramfs creates a per-board key protected by the
+   SoC: CAAM black key on i.MX8, ELE trusted key through OP-TEE on i.MX9. It then
+   encrypts the rootfs in place with plain dm-crypt (AES-CBC, 1 KiB sectors) and
+   checks the result against the signed digest. It deletes unsigned boot files,
+   prints the SoC serial number and key blob three times on the console for the
+   factory tooling, and powers off. A backup of the protected key blob is kept in
+   two raw sectors before the first partition.
+3. **Later boots:** the initramfs loads the key, maps the rootfs and switches to it.
+
+> ⚠️ Do not power off the board during the first boot. An interrupted encryption
+> needs a reflash; an encrypted board that lost its key blob is unrecoverable.
+>
+> The digest is only checked at the factory. AES-CBC dm-crypt gives
+> confidentiality, not integrity, so it does not detect later tampering with the
+> encrypted rootfs.
 
 ```bash
-sudo dd bs=1k seek=33 if=signed-imx-boot-<machine>-sd.bin-flash_evk of=/dev/mmcblk0 conv=notrunc,fsync
+export CST_TOOL_PATH=/opt/nxp/cst-4.0.1
+export CST_KEYS_PATH=/srv/secure-boot/keys
+export FACTORY_KEYS_PATH=/srv/secure-boot/factory
+
+bsp build modular-bsp-rom5721-2g-db5901-secureboot-enc-walnascar
 ```
 
 ---
@@ -315,8 +368,10 @@ keys taken from Azure DevOps secure files, is planned.
 | `Code-Signing tool (CST) ... is not installed` | `CST_TOOL_PATH` not set, or not the CST top directory | Point it at the directory containing `linux64/bin/cst` |
 | `HAB event: 0x33` in `hab_status` | Image was not signed or signed with the wrong keys | Re-sign the image; check CST output for errors |
 | Board hangs after fusing | SRK hash mismatch | Confirm SRK table matches the keys used to sign |
-| `AHAB: 0x16` error | AHAB container not signed | Check that `imx-boot-signature` ran and the board was flashed with `signed-imx-boot-*` |
-| Signing log shows `.cfg.sample` | No `csf_*.cfg` under `SIG_DATA_PATH` | Check the `$CST_KEYS_PATH/hab4` or `ahab` layout |
+| `AHAB: 0x16` error | AHAB container not signed | Check the `imx-boot` signing log and that the board was flashed with the new `.wic` |
+| `Missing: .../csf_*.cfg + .../linux64/bin/cst` | No key set for this SoC, or CST not mounted | Check the `$CST_KEYS_PATH/hab4` or `ahab` layout and `CST_TOOL_PATH` |
+| `FACTORY_KEYS_DIR not given (required for rootfs-enc)` | `rootfs-encryption` built outside `ubuntu-22.04-csb-enc` | Use that environment and set `FACTORY_KEYS_PATH` |
+| `FATAL ERROR: ... Non recoverable` on first boot | Encryption interrupted or digest mismatch | Reflash the board |
 
 ---
 
@@ -325,6 +380,7 @@ keys taken from Azure DevOps secure files, is planned.
 - [NXP HAB Code Signing Tool User Guide](https://www.nxp.com/docs/en/user-guide/HABCST_UG.pdf)
 - [NXP Application Note AN4581 — Secure Boot on i.MX50, i.MX53, and i.MX6 (HAB)](https://www.nxp.com/docs/en/application-note/AN4581.pdf)
 - [NXP Application Note AN12838 — AHAB Introduction (i.MX8ULP, i.MX9)](https://www.nxp.com/docs/en/application-note/AN12838.pdf)
-- [meta-nxp-security-reference-design (Advantech)](https://github.com/Advantech-EECC/meta-nxp-security-reference-design)
+- [meta-modular-bsp-extra (Advantech): meta-secure-boot-nxp, meta-rootfs-enc-*](https://github.com/Advantech-EECC/meta-modular-bsp-extra)
+- [NXP AN12714 — i.MX Encrypted Storage Using CAAM Secure Keys](https://www.nxp.com/webapp/Download?colCode=AN12714)
 - [NXP i.MX Linux BSP Reference Manual](https://www.nxp.com/docs/en/user-guide/IMX_LINUX_USERS_GUIDE.pdf)
 - [Yocto Project Security Guide](https://docs.yoctoproject.org/dev/dev-manual/securing-images.html)
