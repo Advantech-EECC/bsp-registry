@@ -354,7 +354,8 @@ The only secure-boot preset shipped today is `modular-bsp-rom5721-2g-db5901-secu
 
 ```bash
 # Export signing environment variables before building
-export CST_TOOL_PATH=/opt/cst
+export CST_TOOL_PATH=/opt/cst     # NXP Code Signing Tool
+export CST_KEYS_PATH=/opt/cst-keys  # hab4/ and ahab/ key sets, see docs/secure-boot.md
 
 # Build a signed image (example: ROM-5721, Walnascar release)
 bsp build  modular-bsp-rom5721-2g-db5901-secureboot-walnascar

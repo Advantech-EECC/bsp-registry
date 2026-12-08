@@ -48,18 +48,17 @@ disabled by default) in `vendors/advantech-europe/nxp/modular-bsp-nxp.yml`.
 
 | **Feature**          | HAB (High Assurance Boot)         | AHAB (Advanced High Assurance Boot) |
 |------------------|-----------------------------------|-------------------------------------|
-| **SoC family**   | i.MX8 (mx8m, mx8mp, mx8ulp, …)   | i.MX9, i.MX93, i.MX95              |
+| **SoC family**   | i.MX8M (mx8mm, mx8mp, …)          | i.MX8QM, i.MX8X, i.MX8ULP, i.MX9 (i.MX93, i.MX95) |
 | **CST version**  | 3.x (any)                         | 3.4.0 or later                      |
 | **Signed images**| SPL, U-Boot, kernel FIT           | Container images (SPL, ATF, U-Boot) |
-| **Key type**     | RSA-4096 / ECDSA-521              | RSA-4096 / ECDSA-521                |
-| **BitBake var**  | `IMX_HAB_ENABLE = "1"`            | `IMX_AHAB_ENABLE = "1"`             |
-| **BB override**  | `:mx8-nxp-bsp`                    | `:mx9-nxp-bsp`                      |
+| **Key type**     | RSA-2048/4096                     | ECDSA-256/384/521 (RSA-2048 is not supported on i.MX8ULP/9) |
+| **Layer override** | `hab4`                          | `ahab`                              |
+| **BB override**  | `:mx8m-generic-bsp`               | `:mx8x-`, `:mx8qm-`, `:mx8ulp-`, `:mx9-generic-bsp` |
 
-The BSP registry selects the correct path automatically via the BSP-specific BitBake
-machine overrides (`:mx8-nxp-bsp` / `:mx9-nxp-bsp` injected by
-`MACHINEOVERRIDES_EXTENDER` in `meta-freescale`). The old plain `:mx8` / `:mx9`
-overrides are filtered out and will produce a QA error if used. No manual selection
-is needed.
+The BSP registry selects the signing scheme and key set automatically via the
+`*-generic-bsp` machine overrides injected by `MACHINEOVERRIDES_EXTENDER` in
+`meta-freescale`. The same overrides drive the layer's own `hab4` / `ahab` selection.
+No manual selection is needed.
 
 ---
 
@@ -113,9 +112,9 @@ The NXP Code Signing Tool is proprietary software distributed under NXP's licenc
    *"i.MX Code Signing Tool"*.
 3. Download the latest CST archive (v3.4.0 or later recommended for AHAB support).
 4. Extract the archive to a known path (e.g., `/opt/nxp/cst`).
-5. Set `IMX_CST_BIN` to the absolute path of the `cst` binary:
+5. Set `CST_TOOL_PATH` to the CST top directory (the one containing `linux64/bin/cst`):
    ```bash
-   export IMX_CST_BIN=/opt/nxp/cst/linux64/bin/cst
+   export CST_TOOL_PATH=/opt/nxp/cst
    ```
 
 > **Licence note:** The CST binary must not be committed to any source repository.
@@ -157,32 +156,53 @@ and private keys. Keep private keys **offline** or in an HSM; only the SRK table
 
 ## Environment Variables
 
-Set the following variables in your shell or CI vault **before** starting a build.
-All values default to empty strings so that unsigned development builds continue to
-work without signing infrastructure.
+Secure-boot presets build in the `ubuntu-22.04-csb` environment. It bind-mounts two
+host directories into the build container, chosen by these **host** variables:
 
-### Common
+| Host variable   | Mounted at      | Contents                                                     |
+|-----------------|-----------------|--------------------------------------------------------------|
+| `CST_TOOL_PATH` | `/opt/cst`      | NXP CST installation (top directory, containing `linux64/bin/cst`) |
+| `CST_KEYS_PATH` | `/opt/sig-data` | Signing key store: keys, certificates and `csf_*.cfg` files  |
 
-| Variable        | Description                                       |
-|-----------------|---------------------------------------------------|
-| `IMX_CST_BIN`   | Absolute path to the `cst` binary (required)      |
+Both must be set and point to existing directories before `bsp build`. Inside the
+container, [`imx-secure-boot.yml`](../vendors/nxp/features/secure-boot/imx-secure-boot.yml)
+sets the BitBake variables read by `meta-nxp-security-reference-design`:
 
-### i.MX8 — HAB
+| BitBake variable | Value                                  |
+|------------------|----------------------------------------|
+| `SIG_TOOL_PATH`  | `/opt/cst`                             |
+| `SIG_DATA_PATH`  | `/opt/sig-data/hab4` or `/opt/sig-data/ahab`, by SoC |
+| `CST_PATH`       | `/opt/cst` (only read by the scarthgap layer branch) |
 
-| Variable                  | Description                                                       |
-|---------------------------|-------------------------------------------------------------------|
-| `IMX_HAB_SRK_TABLE`       | Path to `SRK_1_2_3_4_table.bin` (SRK hash table for fusing)      |
-| `IMX_HAB_CSF_KEY`         | Path to the CSF private key PEM file                              |
-| `IMX_HAB_IMG_KEY`         | Path to the IMG private key PEM file                              |
-| `IMX_HAB_SRK_REVOKE_MASK` | Bitmask of revoked SRK slots (e.g., `0x0` — none revoked)        |
+### Key store layout
 
-### i.MX9 / i.MX95 — AHAB
+`SIG_DATA_PATH` is chosen per signing scheme, matching the layer's own
+`hab.bbclass`, so one key store serves every board:
 
-| Variable                   | Description                                                      |
-|----------------------------|------------------------------------------------------------------|
-| `IMX_AHAB_SRK_TABLE`       | Path to `SRK_1_2_3_4_table.bin` (SRK hash table for fusing)     |
-| `IMX_AHAB_SRK_KEY`         | Path to the SRK private key PEM file used for signing            |
-| `IMX_AHAB_SRK_REVOKE_MASK` | Bitmask of revoked SRK slots (e.g., `0x0` — none revoked)       |
+```
+$CST_KEYS_PATH/
+├── hab4/             # i.MX8M (ROM-5720, ROM-5721, ROM-5722, RSB-3720)
+│   ├── csf_hab4.cfg
+│   ├── crts/
+│   └── keys/
+└── ahab/             # i.MX8QM/8X/8ULP/8DXL/9 (ROM-2620, ROM-2820, AOM-5521)
+    ├── csf_ahab.cfg
+    ├── crts/
+    └── keys/
+```
+
+If a `csf_*.cfg` is missing, the layer silently falls back to its **sample
+configuration**, so always check the signing log for the key paths actually used.
+
+The QA key sets in the internal `yocto-auto` repository (`image/demo/nxp-secure-boot/`)
+fit this layout: copy `hab4_rsa2048_sha256` to `hab4/` and
+`ahab_ecc256_sha256_no_ca_flag` to `ahab/`. Copy rather than symlink, because
+links pointing outside the mount are not visible inside the container. Those keys
+are for testing only. Never fuse a production board with them.
+
+> **scarthgap:** the scarthgap branch of the layer reads both the tool and the
+> `csf_*.cfg` files from `CST_PATH`. For scarthgap builds, put the key files for
+> the target SoC directly inside `$CST_TOOL_PATH`.
 
 ---
 
@@ -191,17 +211,14 @@ work without signing infrastructure.
 ### Using the `bsp` CLI
 
 ```bash
-# Export signing environment
-export IMX_CST_BIN=/opt/nxp/cst/linux64/bin/cst
-export IMX_HAB_SRK_TABLE=/path/to/keys/SRK_1_2_3_4_table.bin
-export IMX_HAB_CSF_KEY=/path/to/keys/CSF1_1_sha256_4096_65537_v3_usr_key.pem
-export IMX_HAB_IMG_KEY=/path/to/keys/IMG1_1_sha256_4096_65537_v3_usr_key.pem
+export CST_TOOL_PATH=/opt/nxp/cst-4.0.1
+export CST_KEYS_PATH=/srv/secure-boot/keys
 
-# Build with the secure-boot feature enabled
-bsp build <bsp-name> --feature secure-boot
+bsp build modular-bsp-rom5721-2g-db5901-secureboot-walnascar
 ```
 
-Replace `<bsp-name>` with the target BSP preset (e.g., `modular-bsp-rom5722-db2510-walnascar`).
+To sign another board, add `secure-boot` to its preset's `features:` list and set
+`build.environment: "ubuntu-22.04-csb"`, as the ROM-5721 2G preset does.
 
 ### Using KAS directly
 
@@ -210,7 +227,19 @@ kas build <generated-kas-config>.yml
 ```
 
 The generated KAS configuration already includes the secure-boot feature YAML files
-when the feature is activated through the BSP registry.
+when the feature is activated through the BSP registry. When running KAS outside the
+container, set `SIG_TOOL_PATH` and `SIG_DATA_PATH` in `local.conf` yourself.
+
+### Known limitation: signed bootloader not in the disk image
+
+The layer deploys the signed bootloader as `signed-imx-boot-*` next to the image, but
+the `.wic` image still carries the **unsigned** `imx-boot`. Until this is fixed in
+the layer, write the signed bootloader to the boot medium at the SoC's offset after
+flashing, e.g. for i.MX8M:
+
+```bash
+sudo dd bs=1k seek=33 if=signed-imx-boot-<machine>-sd.bin-flash_evk of=/dev/mmcblk0 conv=notrunc,fsync
+```
 
 ---
 
@@ -272,22 +301,10 @@ complete fusing procedures.
 
 ## CI / Azure Pipelines
 
-Secure-boot builds require NXP's proprietary CST binary and private signing keys
-and **must not** run on shared cloud agents. The `azure-pipelines.yml` in this
-repository defines a dedicated `BuildSecureBootBSP` job that:
-
-- Runs only on the `aeu.de.secure` self-hosted agent pool.
-- Is gated to **manual** pipeline runs (`Build.Reason == Manual`).
-- Receives all key paths via Azure DevOps **secret pipeline variables** (marked as
-  secret so they are never printed in logs).
-
-### Setting Up Secret Variables
-
-In Azure DevOps, navigate to:
-**Pipelines → Your Pipeline → Edit → Variables**
-
-Add each variable from the [Environment Variables](#environment-variables) table
-and enable the **"Keep this value secret"** toggle.
+Secure-boot builds need the proprietary CST and private signing keys, so they
+**must not** run on shared cloud agents. `azure-pipelines.yml` does not build
+secure-boot presets yet. A manual-only job on a self-hosted pool, with CST and
+keys taken from Azure DevOps secure files, is planned.
 
 ---
 
@@ -295,11 +312,11 @@ and enable the **"Keep this value secret"** toggle.
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
-| Build fails: `cst: command not found` | `IMX_CST_BIN` not set or wrong path | Verify the path and that the binary is executable |
+| `Code-Signing tool (CST) ... is not installed` | `CST_TOOL_PATH` not set, or not the CST top directory | Point it at the directory containing `linux64/bin/cst` |
 | `HAB event: 0x33` in `hab_status` | Image was not signed or signed with the wrong keys | Re-sign the image; check CST output for errors |
 | Board hangs after fusing | SRK hash mismatch | Confirm SRK table matches the keys used to sign |
-| `AHAB: 0x16` error | AHAB container not signed | Ensure `IMX_AHAB_ENABLE = "1"` is active and CST ran |
-| Empty `IMX_CST_BIN` in build log | `$ENV{}` expansion failed | Export the variable before invoking `bsp build` |
+| `AHAB: 0x16` error | AHAB container not signed | Check that `imx-boot-signature` ran and the board was flashed with `signed-imx-boot-*` |
+| Signing log shows `.cfg.sample` | No `csf_*.cfg` under `SIG_DATA_PATH` | Check the `$CST_KEYS_PATH/hab4` or `ahab` layout |
 
 ---
 

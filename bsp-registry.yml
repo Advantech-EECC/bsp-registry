@@ -113,17 +113,29 @@ containers:
         # Pre-openat2 tar; newer jammy-security builds break pseudo (see Dockerfile)
         - name: "TAR_VERSION"
           value: "1.34+dfsg-1build3"
+  # NXP code signing (secure boot): own image tag so the extra signing
+  # packages never leak into the plain ubuntu-22.04 image.
   - ubuntu-22.04-csb:
       file: Dockerfile.ubuntu
-      image: "advantech/bsp-registry/ubuntu-22.04/kas:5.5"
+      image: "advantech/bsp-registry/ubuntu-22.04-csb/kas:5.5"
       args:
-        - name: "DISTRO" 
+        - name: "DISTRO"
           value: "ubuntu:22.04"
         - name: "KAS_VERSION"
           value: "5.5"
+        # Same tar pin as ubuntu-22.04 (pseudo / openat2 breakage, see Dockerfile)
+        - name: "TAR_VERSION"
+          value: "1.34+dfsg-1build3"
+        # Installs SPSDK, needed by imx_signer for AHAB (i.MX8X/8ULP/9) signing
+        - name: "SECURE_BOOT"
+          value: "1"
       volumes:
+        # NXP Code Signing Tool (CST) installation
         - host: $ENV{CST_TOOL_PATH}
           container: "/opt/cst/"
+        # Signing keys, certificates and csf_*.cfg files (see docs/secure-boot.md)
+        - host: $ENV{CST_KEYS_PATH}
+          container: "/opt/sig-data/"
   - debian-12:
       file: Dockerfile.debian
       image: "advantech/bsp-registry/debian-12/kas:5.5"
@@ -174,6 +186,8 @@ environments:
     variables:
       - name: "SIG_TOOL_PATH"
         value: "/opt/cst"  # Path inside the container where the signing tool is mounted
+      - name: "SIG_DATA_PATH"
+        value: "/opt/sig-data"  # Path inside the container where the signing keys are mounted
   ubuntu-20.04:
     container: ubuntu-20.04
   debian-13:

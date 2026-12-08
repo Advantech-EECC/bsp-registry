@@ -24,7 +24,7 @@ plus build arguments.
 |------|------|-----|-------|
 | `ubuntu-20.04` | Ubuntu 20.04 | 5.5 | Legacy releases (kirkstone and older BSPs) |
 | `ubuntu-22.04` | Ubuntu 22.04 | 5.5 | Default |
-| `ubuntu-22.04-csb` | Ubuntu 22.04 | 5.5 | Adds a bind mount of `$CST_TOOL_PATH` → `/opt/cst` for NXP code signing |
+| `ubuntu-22.04-csb` | Ubuntu 22.04 | 5.5 | Adds SPSDK and bind mounts of `$CST_TOOL_PATH` → `/opt/cst` and `$CST_KEYS_PATH` → `/opt/sig-data` for NXP code signing |
 | `ubuntu-24.04` | Ubuntu 24.04 | 5.5 | |
 | `debian-12` | Debian bookworm | 5.5 | |
 | `debian-13` | Debian trixie | 5.5 | |
@@ -41,7 +41,7 @@ its `environment:` key; presets that omit it get `default`.
 |-------------|-----------|--------|
 | `default` | `ubuntu-22.04` | — |
 | `ubuntu-20.04` / `ubuntu-22.04` / `ubuntu-24.04` / `debian-13` | matching container | — |
-| `ubuntu-22.04-csb` | `ubuntu-22.04-csb` | `SIG_TOOL_PATH=/opt/cst` — required for [secure boot](secure-boot.md) |
+| `ubuntu-22.04-csb` | `ubuntu-22.04-csb` | `SIG_TOOL_PATH=/opt/cst`, `SIG_DATA_PATH=/opt/sig-data` — required for [secure boot](secure-boot.md) |
 | `isar-build-environment` | `isar-debian-13` | Isar-specific `DL_DIR`/`SSTATE_DIR`; copies `isar/scripts/isar-runqemu.sh` into `build/` |
 
 ## 3. Global Build Environment

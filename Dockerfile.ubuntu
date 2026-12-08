@@ -67,6 +67,20 @@ RUN if [ -n "${TAR_VERSION}" ]; then \
         apt-mark hold tar; \
     fi
 
+# NXP secure boot signing (ubuntu-22.04-csb): imx_signer from
+# meta-nxp-security-reference-design uses SPSDK to build and sign AHAB
+# containers. CST itself is proprietary and is bind-mounted, not installed.
+ARG SECURE_BOOT=""
+RUN if [ -n "${SECURE_BOOT}" ]; then \
+        apt-get update -o Acquire::Retries=3 && \
+        apt-get install -y -o Acquire::Retries=3 \
+            libusb-1.0-0-dev libpcsclite-dev pkg-config && \
+        python3 -m venv /opt/spsdk-venv && \
+        /opt/spsdk-venv/bin/pip install --no-cache-dir --upgrade pip && \
+        /opt/spsdk-venv/bin/pip install --no-cache-dir spsdk && \
+        ln -s /opt/spsdk-venv/bin/spsdk /opt/spsdk-venv/bin/nxpimage /usr/local/bin/; \
+    fi
+
 RUN apt-get clean && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 

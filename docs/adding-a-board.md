@@ -137,7 +137,7 @@ Most NXP releases need patches applied to `meta-freescale` or the BSP layers. Pa
 ### Secure boot on NXP
 
 Secure boot requires the `ubuntu-22.04-csb` environment, which provides NXP's Code Signing Tool
-at `SIG_TOOL_PATH=/opt/cst`. See [secure-boot.md](secure-boot.md).
+at `SIG_TOOL_PATH=/opt/cst` and the signing keys at `SIG_DATA_PATH=/opt/sig-data`. See [secure-boot.md](secure-boot.md).
 
 ### Rockchip
 
