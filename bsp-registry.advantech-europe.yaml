@@ -576,7 +576,7 @@ registry:
       description: "Advantech ROM-5720 DB5901 (i.MX8) with Secure Boot"
       device: rom5720-db5901
       releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
-      features: [systemd, security, virtualization, ipv6, secure-boot]
+      features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
       build:
         environment: "ubuntu-22.04-csb"
         path: build/modular-bsp-rom5720-db5901-secureboot
@@ -585,7 +585,7 @@ registry:
       description: "Advantech ROM-5721 DB5901 (i.MX8) with Secure Boot"
       device: rom5721-db5901
       releases: [scarthgap, styhead, walnascar]
-      features: [systemd, security, virtualization, ipv6, secure-boot]
+      features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
       build:
         environment: "ubuntu-22.04-csb"
         path: build/modular-bsp-rom5721-db5901-secureboot
