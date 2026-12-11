@@ -306,7 +306,7 @@ registry:
       build:
         container: "ubuntu-22.04"
         path: build/modular-bsp-rom2820-ed93
-    
+
     # --- Advantech Europe RSB-3720 ---
 
     - name: modular-ros-bsp-rsb3720
@@ -480,7 +480,7 @@ registry:
     - name: modular-bsp-rom5721-2g-db5901-secureboot
       description: "Advantech ROM-5721 DB5901 (i.MX8) with Secure Boot"
       device: rom5721-2g-db5901
-      releases: [walnascar]
+      releases: [walnascar, whinlatter, wrynose]
       features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
       # meta-secure-boot-nxp signs the regular images (bbappends), no
       # separate *-secure-boot image recipes
@@ -503,6 +503,139 @@ registry:
       build:
         environment: "ubuntu-22.04-csb-enc" # Adds the factory key pair for the rootfs digest signature
         path: build/modular-bsp-rom5721-2g-db5901-secureboot-enc
+
+    # --- Advantech Europe NXP boards with Secure Boot ---
+    # Same releases and features as each board's regular preset, plus
+    # secure-boot. Built in the ubuntu-22.04-csb container, which mounts
+    # $CST_TOOL_PATH and $CST_KEYS_PATH (see docs/secure-boot.md).
+
+    - name: modular-bsp-rom2620-ed91-secureboot
+      description: "Advantech ROM-2620 (i.MX8) with Secure Boot"
+      device: rom2620-ed91
+      releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom2620-ed91-secureboot
+
+    - name: modular-bsp-rom2820-ed93-secureboot
+      description: "Advantech ROM-2820 (i.MX9) with Secure Boot"
+      device: rom2820-ed93
+      releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom2820-ed93-secureboot
+
+    - name: modular-bsp-rom5620-db5901-secureboot
+      description: "Advantech ROM-5620 DB5901 (i.MX8QXP) with Secure Boot"
+      device: rom5620-db5901
+      releases: [wrynose]
+      features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom5620-db5901-secureboot
+
+    - name: modular-bsp-ecu150a1-secureboot
+      description: "Advantech ECU-150A1 (i.MX8) with Secure Boot"
+      device: ecu150a1
+      releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, usrmerge, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-ecu150a1-secureboot
+
+    - name: modular-bsp-rsb3720-secureboot
+      description: "Advantech RSB-3720 (i.MX8) with Secure Boot"
+      device: rsb3720
+      releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, usrmerge, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rsb3720-secureboot
+
+    - name: modular-bsp-rsb3720-4g-secureboot
+      description: "Advantech RSB-3720 4GB (i.MX8) with Secure Boot"
+      device: rsb3720-4g
+      releases: [walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, usrmerge, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rsb3720-4g-secureboot
+
+    - name: modular-bsp-rsb3720-6g-secureboot
+      description: "Advantech RSB-3720 6GB (i.MX8) with Secure Boot"
+      device: rsb3720-6g
+      releases: [walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, usrmerge, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rsb3720-6g-secureboot
+
+    - name: modular-bsp-rom5720-db5901-secureboot
+      description: "Advantech ROM-5720 DB5901 (i.MX8) with Secure Boot"
+      device: rom5720-db5901
+      releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom5720-db5901-secureboot
+
+    - name: modular-bsp-rom5721-db5901-secureboot
+      description: "Advantech ROM-5721 DB5901 (i.MX8) with Secure Boot"
+      device: rom5721-db5901
+      releases: [scarthgap, styhead, walnascar]
+      features: [systemd, security, virtualization, ipv6, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom5721-db5901-secureboot
+
+    - name: modular-bsp-rom5721-1g-db5901-secureboot
+      description: "Advantech ROM-5721 1GB DB5901 (i.MX8) with Secure Boot"
+      device: rom5721-1g-db5901
+      releases: [walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom5721-1g-db5901-secureboot
+
+    - name: modular-bsp-rom5722-db2510-secureboot
+      description: "Advantech ROM-5722 DB2510 (i.MX8) with Secure Boot"
+      device: rom5722-db2510
+      releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
+      features: [systemd, security, virtualization, ipv6, debug-tweaks, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-rom5722-db2510-secureboot
+
+    - name: modular-bsp-aom5521a1-db2510-secureboot
+      description: "Advantech AOM-5521 A1 DB2510 (i.MX95) with Secure Boot"
+      device: aom5521a1-db2510
+      releases: [scarthgap, styhead, walnascar, whinlatter]
+      features: [systemd, security, tpm, virtualization, docker, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-aom5521a1-db2510-secureboot
+
+    - name: modular-bsp-aom5521a2-db2510-secureboot
+      description: "Advantech AOM-5521 A2 DB2510 (i.MX95) with Secure Boot"
+      device: aom5521a2-db2510
+      releases: [walnascar]
+      vendor_release: imx-6.12.49-2.2.0
+      features: [systemd, security, tpm, virtualization, docker, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-aom5521a2-db2510-secureboot
+
+    - name: modular-bsp-aom5521a2-db2510-secureboot
+      description: "Advantech AOM-5521 A2 DB2510 (i.MX95) with Secure Boot"
+      device: aom5521a2-db2510
+      releases: [wrynose]
+      vendor_release: imx-6.18.37-2.1.0
+      features: [systemd, security, tpm, virtualization, docker, ipv6, root-login, secure-boot]
+      build:
+        environment: "ubuntu-22.04-csb"
+        path: build/modular-bsp-aom5521a2-db2510-secureboot
     
     # --- Advantech Europe Modular BSP ROM-5722 DB5901 ---
 
