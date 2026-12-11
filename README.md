@@ -335,24 +335,27 @@ configuration:
   the preset's `features:` list in its registry fragment, or by composing
   `features/secure-boot/secure-boot.yml` with KAS
 
-| Board              | SoC Family | Secure Boot | Support | Yocto Releases                        |
-|--------------------|-----------|-------------|:-------:|---------------------------------------|
-| ROM-5720 (db5901)  | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| ROM-5721 (db5901)  | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar         |
-| ROM-5721 1G        | i.MX8     | HAB         | ➕ | walnascar, whinlatter, wrynose        |
-| ROM-5721 2G        | i.MX8     | HAB         | 🅿️ | walnascar (preset), whinlatter, wrynose |
-| ROM-5722 (db2510)  | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| RSB-3720           | i.MX8     | HAB         | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| RSB-3720 4G        | i.MX8     | HAB         | ➕ | walnascar, whinlatter, wrynose        |
-| RSB-3720 6G        | i.MX8     | HAB         | ➕ | walnascar, whinlatter, wrynose        |
-| ROM-2620 (ed91)    | i.MX8X    | AHAB        | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| ROM-2820 (ed93)    | i.MX9     | AHAB        | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| AOM-5521 A2        | i.MX95    | AHAB        | ➕ | walnascar, wrynose                       |
+| Board | SoC | Secure Boot | Support | Yocto Releases |
+|---|---|---|:-:|---|
+| ROM-5720 (db5901) | i.MX8MQ | HABv4 | 🅿️ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-5721 (db5901) | i.MX8MM | HABv4 | 🅿️ | scarthgap, styhead, walnascar |
+| ROM-5721 1G | i.MX8MM | HABv4 | 🅿️ | walnascar, whinlatter, wrynose |
+| ROM-5721 2G | i.MX8MM | HABv4 | 🅿️ | walnascar, whinlatter, wrynose |
+| ROM-5722 (db2510) | i.MX8MP | HABv4 | 🅿️ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| RSB-3720 | i.MX8MP | HABv4 | 🅿️ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| RSB-3720 4G | i.MX8MP | HABv4 | 🅿️ | walnascar, whinlatter, wrynose |
+| RSB-3720 6G | i.MX8MP | HABv4 | 🅿️ | walnascar, whinlatter, wrynose |
+| ECU-150A1 | i.MX8M | HABv4 | 🅿️ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-2620 (ed91) | i.MX8ULP | AHAB | 🅿️ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-2820 (ed93) | i.MX93 | AHAB | 🅿️ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-5620 (db5901) | i.MX8QXP | AHAB | 🅿️ | wrynose |
+| AOM-5521 A1 (db2510) | i.MX95 | AHAB | 🅿️ | scarthgap, styhead, walnascar, whinlatter |
+| AOM-5521 A2 (db2510) | i.MX95 | AHAB | 🅿️ | walnascar, wrynose |
 
-The shipped presets are `modular-bsp-rom5721-2g-db5901-secureboot` (signing) and
-`modular-bsp-rom5721-2g-db5901-secureboot-enc` (signing + rootfs encryption), both for
-walnascar. The listed releases are those for which the board has a preset that the
-`secure-boot` feature can be added to.
+Each board has a `modular-bsp-<board>-secureboot` preset with the same releases and
+features as its regular preset, plus `secure-boot`; see [docs/secure-boot.md](docs/secure-boot.md)
+for the preset names. `modular-bsp-rom5721-2g-db5901-secureboot-enc` adds rootfs encryption
+(walnascar).
 
 #### 2.1.4.2. Building Images with Secure Boot
 

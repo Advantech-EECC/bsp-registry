@@ -84,30 +84,35 @@ Support is listed at two levels:
 The releases listed are those for which the board has a preset the `secure-boot` feature can be
 added to.
 
-### i.MX8 — HAB
+### i.MX8M — HABv4
 
-| Board              | Support | Yocto releases                                    |
-|--------------------|:-------:|---------------------------------------------------|
-| ROM-5720 (db5901)  | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| ROM-5721 (db5901)  | ➕ | scarthgap, styhead, walnascar                     |
-| ROM-5721 1G        | ➕ | walnascar, whinlatter, wrynose                    |
-| ROM-5721 2G        | 🅿️ | walnascar (preset), whinlatter, wrynose           |
-| ROM-5722 (db2510)  | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| RSB-3720           | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| RSB-3720 4G        | ➕ | walnascar, whinlatter, wrynose                    |
-| RSB-3720 6G        | ➕ | walnascar, whinlatter, wrynose                    |
+| Board | SoC | Preset | Yocto releases |
+|---|---|---|---|
+| ROM-5720 (db5901) | i.MX8MQ | `modular-bsp-rom5720-db5901-secureboot` | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-5721 (db5901) | i.MX8MM | `modular-bsp-rom5721-db5901-secureboot` | scarthgap, styhead, walnascar |
+| ROM-5721 1G | i.MX8MM | `modular-bsp-rom5721-1g-db5901-secureboot` | walnascar, whinlatter, wrynose |
+| ROM-5721 2G | i.MX8MM | `modular-bsp-rom5721-2g-db5901-secureboot` | walnascar, whinlatter, wrynose |
+| ROM-5722 (db2510) | i.MX8MP | `modular-bsp-rom5722-db2510-secureboot` | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| RSB-3720 | i.MX8MP | `modular-bsp-rsb3720-secureboot` | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| RSB-3720 4G | i.MX8MP | `modular-bsp-rsb3720-4g-secureboot` | walnascar, whinlatter, wrynose |
+| RSB-3720 6G | i.MX8MP | `modular-bsp-rsb3720-6g-secureboot` | walnascar, whinlatter, wrynose |
+| ECU-150A1 | i.MX8M | `modular-bsp-ecu150a1-secureboot` | scarthgap, styhead, walnascar, whinlatter, wrynose |
 
-### i.MX8X / i.MX9 / i.MX95 — AHAB
+### i.MX8X / i.MX8ULP / i.MX9 / i.MX95 — AHAB
 
-| Board              | Support | Yocto releases                                    |
-|--------------------|:-------:|---------------------------------------------------|
-| ROM-2620 (ed91)    | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| ROM-2820 (ed93)    | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
-| AOM-5521 (db2510)  | ➕ | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| Board | SoC | Preset | Yocto releases |
+|---|---|---|---|
+| ROM-2620 (ed91) | i.MX8ULP | `modular-bsp-rom2620-ed91-secureboot` | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-2820 (ed93) | i.MX93 | `modular-bsp-rom2820-ed93-secureboot` | scarthgap, styhead, walnascar, whinlatter, wrynose |
+| ROM-5620 (db5901) | i.MX8QXP | `modular-bsp-rom5620-db5901-secureboot` | wrynose |
+| AOM-5521 A1 (db2510) | i.MX95 | `modular-bsp-aom5521a1-db2510-secureboot` | scarthgap, styhead, walnascar, whinlatter |
+| AOM-5521 A2 (db2510) | i.MX95 | `modular-bsp-aom5521a2-db2510-secureboot` | walnascar, wrynose |
 
-The shipped presets are `modular-bsp-rom5721-2g-db5901-secureboot` (signing) and
-`modular-bsp-rom5721-2g-db5901-secureboot-enc` (signing + rootfs encryption), both
-for walnascar. Known issues reported by the layer for `rootfs-encryption`: AOM-5521 A2
+Every preset above is 🅿️: it has the same releases and features as the board's regular
+preset, plus `secure-boot`. ROM-5720…RSB-3720 and ECU-150A1 sign with HABv4; the others with
+AHAB. ROM-5620 uses its own key set (see [Key store layout](#key-store-layout)).
+`modular-bsp-rom5721-2g-db5901-secureboot-enc` adds rootfs encryption on walnascar.
+Known issues reported by the layer for `rootfs-encryption`: AOM-5521 A2
 (signing the large kernel+initramfs image fails), ROM-5620 on wrynose (memory-map
 conflict), RSB-3720 4G (minor memory-map issues).
 
@@ -197,7 +202,7 @@ on the large kernel+initramfs images used by `rootfs-encryption`.
 
 ```
 $CST_KEYS_PATH/
-├── hab4/             # i.MX8M (ROM-5720, ROM-5721, ROM-5722, RSB-3720)
+├── hab4/             # i.MX8M (ROM-5720, ROM-5721, ROM-5722, RSB-3720, ECU-150A1)
 │   ├── csf_hab4.cfg
 │   ├── crts/
 │   └── keys/
