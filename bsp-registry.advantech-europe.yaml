@@ -40,6 +40,14 @@ registry:
       includes:
         - vendors/advantech-europe/nxp/machine/imx8/rom2620-ed91.yml
 
+    - slug: rom5620-db5901
+      description: "Advantech ROM-5620 (i.MX8QXP)"
+      vendor: advantech-europe
+      soc_vendor: nxp
+      architecture: arm64
+      includes:
+        - vendors/advantech-europe/nxp/machine/imx8/rom5620-db5901.yml
+
     - slug: rom2820-ed93
       description: "Advantech ROM-2820 (i.MX9)"
       vendor: advantech-europe
