@@ -201,7 +201,11 @@ $CST_KEYS_PATH/
 │   ├── csf_hab4.cfg
 │   ├── crts/
 │   └── keys/
-└── ahab/             # i.MX8QM/8X/8ULP/9 (ROM-2620, ROM-2820, AOM-5521)
+├── ahab/             # i.MX8QM/8X/8ULP/9 (ROM-2620, ROM-2820, AOM-5521)
+│   ├── csf_ahab.cfg
+│   ├── crts/
+│   └── keys/
+└── ahab-srk4-revoked/  # ROM-5620 (machine override): SRKs with CA flag, SRK4 revoked
     ├── csf_ahab.cfg
     ├── crts/
     └── keys/
@@ -212,7 +216,9 @@ build stops with `Missing: .../csf_*.cfg + .../linux64/bin/cst, ...`.
 
 The QA key sets in the internal `yocto-auto` repository (`image/demo/nxp-secure-boot/`)
 fit this layout: copy `hab4_rsa2048_sha256` to `hab4/` and
-`ahab_ecc256_sha256_no_ca_flag` to `ahab/`. Copy rather than symlink, because
+`ahab_ecc256_sha256_no_ca_flag` to `ahab/` and
+`ahab_ecc256_sha256_ca_flag-srk4-revoked` to `ahab-srk4-revoked/` (its `crts`, `keys` are
+links to `ahab_ecc256_sha256_ca_flag`: copy their targets). Copy rather than symlink, because
 links pointing outside the mount are not visible inside the container. Those keys
 are for testing only. Never fuse a production board with them.
 
