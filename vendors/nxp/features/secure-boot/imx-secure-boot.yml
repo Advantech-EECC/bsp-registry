@@ -32,3 +32,8 @@ local_conf_header:
     # Per-board key sets. The machine override wins over the SoC ones.
     #   ROM-5620: SRKs with CA flag, SRK4 revoked
     SIG_DATA_PATH:rom5620-db5901 = "${SIG_DATA_ROOT}/ahab-srk4-revoked"
+
+    # AOM-5521 A2 (i.MX95): the CST signer (imx_signer-legacy) does not
+    # handle the i.MX95 boot container and writes no signed image. Sign with
+    # SPSDK from the container instead; it reads $SIG_DATA_PATH/spsdk_ahab.yaml.
+    SIG_TOOL_PATH:aom5521a2-db2510 = "/usr/local/bin"

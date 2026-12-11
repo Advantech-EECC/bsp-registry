@@ -195,6 +195,11 @@ CST, put an `spsdk_ahab.yaml` in the `ahab/` key set and set
 `SIG_TOOL_PATH = "/usr/local/bin"`. The layer recommends CST: SPSDK is very slow
 on the large kernel+initramfs images used by `rootfs-encryption`.
 
+AOM-5521 A2 (i.MX95) always signs with SPSDK (`SIG_TOOL_PATH:aom5521a2-db2510` in
+`vendors/nxp/features/secure-boot/imx-secure-boot.yml`): the CST signer does not handle the i.MX95 boot container and
+writes no signed image. i.MX95 fuses a SHA-512 SRK hash, so take the fuse value from
+SPSDK (`nxpimage ahab verify` prints it), not from CST's `SRK_1_2_3_4_fuse.bin`.
+
 ### Key store layout
 
 `SIG_DATA_PATH` is chosen per signing scheme, matching the layer's own `hab4` /
