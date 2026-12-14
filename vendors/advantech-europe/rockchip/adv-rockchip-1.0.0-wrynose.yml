@@ -5,3 +5,9 @@ header:
     - vendors/rockchip/rockchip-wrynose.yml
     # Advantech overlay carrying the RSB-4810 machine configuration.
     - vendors/advantech-europe/rockchip/modular-bsp-rockchip.yml
+
+repos:
+  meta-modular-bsp-rockchip:
+    # Track the wrynose branch. Feature branches under review are selected
+    # with a bsp overlay (see README.md), not here.
+    branch: "wrynose"
