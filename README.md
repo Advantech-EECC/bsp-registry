@@ -69,6 +69,7 @@ The registry supports two build systems:
   - [5.1. Export KAS configuration](#51-export-kas-configuration)
   - [5.2. Lock KAS configuration](#52-lock-kas-configuration)
   - [5.3. Reusing BSP Registry configurations](#53-reusing-bsp-registry-configurations)
+  - [5.4. Testing layer branches with overlays](#54-testing-layer-branches-with-overlays)
 - [6. Patches](#6-patches)
 - [7. Links](#7-links)
   - [7.1. In This Repository](#71-in-this-repository)
@@ -1155,6 +1156,41 @@ LAYERVERSION_custom = "0.1"
 LAYERSERIES_COMPAT_custom = "wrynose"
 LAYERDEPENDS_custom = "eecc-nxp"
 ```
+
+## 5.4. Testing layer branches with overlays
+
+The registry pins every layer to a release branch (or commit). Layer branches under review are never
+referenced by the registry; select them at build time with a named bsp overlay instead. An overlay
+overrides the URL, branch, tag or commit of a kas repo for every `bsp` command run with
+`--overlay <name>`, without editing the registry. Overlays are stored in `~/.config/bsp/overlays.yaml`.
+
+```bash
+# Build a preset with a layer from a branch of another repository (e.g. a fork)
+bsp overlay add <name> \
+  --repo "<kas-repo>=https://github.com/<user>/<kas-repo>.git@<branch>"
+bsp --overlay <name> build <preset>
+
+# Other specs: '<kas-repo>@<branch>' keeps the URL, '@tag:<tag>' or '@commit:<sha>' select a revision
+bsp overlay set-repo <name> <kas-repo>@commit:<sha>
+# Use a local checkout of the layer
+bsp overlay set-path <name> <kas-repo>=~/src/<kas-repo>
+
+bsp overlay list -v           # list overlays
+bsp overlay show <name>       # show its overrides
+bsp overlay rm <name>         # remove it
+```
+
+`<kas-repo>` is the key under `repos:` in the registry's kas files, e.g. `meta-modular-bsp-rockchip`.
+For example, to build the RSB-4810 with a feature branch of `meta-modular-bsp-rockchip`:
+
+```bash
+bsp overlay add rsb4810-feature --repo "meta-modular-bsp-rockchip@<branch>"
+bsp --overlay rsb4810-feature build modular-bsp-rsb4810-wrynose
+```
+
+kas does not re-fetch a branch that already exists in the build's checkout
+(`<build>/overlays/layers/<kas-repo>`). After the branch is force-pushed, delete that directory or
+reset it to the remote branch, otherwise the build keeps using the old revision.
 
 ---
 
