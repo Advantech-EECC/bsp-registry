@@ -2,3 +2,18 @@ header:
   version: 14
 
 machine: "rsb4810"
+
+local_conf_header:
+  display-test-rsb4810: |
+    # LVDS/display bring-up. meta-modular-bsp-rockchip already recommends
+    # packagegroup-advantech-display-test (libdrm-tests, kmscube,
+    # libgpiod-tools) for images based on packagegroup-base; install it
+    # explicitly so core-image-minimal gets it too, plus the extra tools.
+    IMAGE_INSTALL:append = " \
+        packagegroup-advantech-display-test \
+        kmsxx \
+        i2c-tools \
+        devmem2 \
+        dtc \
+        evtest \
+    "

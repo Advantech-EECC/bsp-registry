@@ -62,6 +62,15 @@ Two consequences matter for the registry:
 
 The buildable target name is `modular-bsp-rsb4810-wrynose`. It selects the `adv-rockchip-1.0.0` vendor
 release and enables the `systemd`, `ipv6`, `usrmerge`, `root-login`, `usb-debug` and `wayland` features.
+`adv-rockchip-1.0.0-wrynose.yml` builds `meta-modular-bsp-rockchip` from its `wrynose` branch; to build
+another branch of the layer, use a bsp overlay (see
+[Testing layer branches with overlays](../../../README.md#54-testing-layer-branches-with-overlays)).
+
+### Display test tools
+
+`machine/rsb4810.yml` adds display test tools (`packagegroup-advantech-display-test`, `kmsxx`, `i2c-tools`,
+`devmem2`, `dtc`, `evtest`) to every image. LVGL is opt-in: build with the `lvgl` feature (`-f lvgl`).
+Enable the LVDS panel at the U-Boot prompt with `setenv overlays lvds; saveenv`.
 
 ## Build
 
