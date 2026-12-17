@@ -887,6 +887,12 @@ registry:
       includes:
         - yocto/features/x11.yaml
 
+    - slug: lvgl
+      description: "Add LVGL and the lvgl-demo widgets demo (meta-modular-bsp-demos; RK3568 only)"
+      compatible_with: [yocto]   # This feature is only compatible with the Yocto framework
+      includes:
+        - features/lvgl/lvgl.yml
+
     - slug: udev
       description: "Enable udev support in the Yocto image"
       compatible_with: [yocto]   # This feature is only compatible with the Yocto framework

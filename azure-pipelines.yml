@@ -65,7 +65,8 @@
 # presets are published as "failure-logs-<preset>-<attempt>" artifacts.
 #
 # Some presets use layers from private GitHub repositories (OTA features:
-# Advantech-EECC/meta-modular-bsp-ota; MediaTek, Rockchip and TI modular BSPs).
+# Advantech-EECC/meta-modular-bsp-ota; lvgl feature:
+# Advantech-EECC/meta-modular-bsp-demos; MediaTek, Rockchip and TI modular BSPs).
 # To fetch them, set the secret pipeline variable GITHUB_FETCH_TOKEN (or
 # link a variable group / Azure Key Vault that defines it) to a read-only
 # token: a fine-grained personal access token, ideally of a service account,
@@ -258,6 +259,9 @@ parameters:
 # job of a run with the option ticked references them ('uses:').
 resources:
   repositories:
+    - repository: preprod_meta_modular_bsp_demos
+      type: git
+      name: EECC_Internal/preprod-meta-modular-bsp-demos
     - repository: preprod_meta_modular_bsp_extra
       type: git
       name: EECC_Internal/preprod-meta-modular-bsp-extra
@@ -428,6 +432,7 @@ jobs:
     ${{ if eq(parameters.preprod, true) }}:
       uses:
         repositories:
+          - preprod_meta_modular_bsp_demos
           - preprod_meta_modular_bsp_extra
           - preprod_meta_modular_bsp_nxp
           - preprod_meta_modular_bsp_ota

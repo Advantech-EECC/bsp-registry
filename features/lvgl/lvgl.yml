@@ -1,0 +1,21 @@
+header:
+  version: 14
+
+# LVGL runtime and the lvgl-demo widgets demo from Advantech's
+# meta-modular-bsp-demos layer (recipes-graphics/lvgl). The layer configures
+# meta-oe's LVGL for the SoC (DRM/KMS + EGL, Wayland, evdev/libinput) and
+# defines the "lvgl" image feature (packagegroup-advantech-lvgl).
+#
+# Currently RK3568 only (RSB-4810): packagegroup-advantech-lvgl and
+# lvgl-demo are COMPATIBLE_MACHINE = "(rk3568)", so other machines fail
+# with this feature enabled. meta-oe is already part of yocto/yocto.yaml.
+repos:
+  meta-modular-bsp-demos:
+    url: "https://github.com/Advantech-EECC/meta-modular-bsp-demos.git"
+    path: "layers/meta-modular-bsp-demos"
+    layers:
+      .:
+
+local_conf_header:
+  lvgl: |
+    EXTRA_IMAGE_FEATURES += "lvgl"

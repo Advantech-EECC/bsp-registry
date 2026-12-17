@@ -51,6 +51,7 @@ All registered features are `compatible_with: [yocto]`.
 |------|----------|-------------|
 | `wayland` | [`yocto/features/wayland.yaml`](../yocto/features/wayland.yaml) | Wayland display stack |
 | `x11` | [`yocto/features/x11.yaml`](../yocto/features/x11.yaml) | X11 display stack |
+| `lvgl` | [`features/lvgl/lvgl.yml`](../features/lvgl/lvgl.yml) | LVGL and the `lvgl-demo` widgets demo from `meta-modular-bsp-demos` (sets `EXTRA_IMAGE_FEATURES += "lvgl"`). RK3568 (RSB-4810) only for now. |
 
 ### 1.4. Security
 
