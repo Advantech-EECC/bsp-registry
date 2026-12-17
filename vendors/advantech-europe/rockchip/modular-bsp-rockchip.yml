@@ -1,5 +1,8 @@
 header:
   version: 14
+  includes:
+    # Demo layer, disabled until a feature (e.g. "lvgl") enables it.
+    - vendors/advantech-europe/modular-bsp-demos.yml
 
 repos:
   meta-modular-bsp-rockchip:

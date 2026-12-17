@@ -21,6 +21,8 @@ reference boards, see:
   - Adds the Advantech overlay layer `meta-modular-bsp-rockchip` from
     `https://github.com/Advantech-EECC/meta-modular-bsp-rockchip.git`, pinned to an explicit
     commit.
+  - Includes `../modular-bsp-demos.yml`, which declares the demo layer
+    `meta-modular-bsp-demos` with its layer disabled; the `lvgl` feature enables it.
 
 ### Machine overrides
 

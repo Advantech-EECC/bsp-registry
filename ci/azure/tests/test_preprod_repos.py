@@ -140,8 +140,10 @@ class PresetTest(unittest.TestCase):
 
     def test_preset_gets_only_its_repos(self):
         urls = self.overrides("modular-bsp-rsb4810-wrynose")
-        self.assertEqual(list(urls), ["meta-modular-bsp-rockchip"])
-        self.assertTrue(urls["meta-modular-bsp-rockchip"].startswith("https://dev.azure.com/"))
+        # meta-modular-bsp-demos is declared (disabled) by the Rockchip vendor file
+        self.assertEqual(sorted(urls), ["meta-modular-bsp-demos", "meta-modular-bsp-rockchip"])
+        for url in urls.values():
+            self.assertTrue(url.startswith("https://dev.azure.com/"))
 
     def test_preset_without_preprod_repos(self):
         self.assertEqual(self.overrides("poky-qemuarm64-scarthgap"), {})

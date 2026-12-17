@@ -1,0 +1,11 @@
+header:
+  version: 14
+
+# Advantech demo layer (LVGL integration and demo applications for the
+# modular BSPs). Disabled here; features such as "lvgl" enable it.
+repos:
+  meta-modular-bsp-demos:
+    url: "https://github.com/Advantech-EECC/meta-modular-bsp-demos.git"
+    path: "layers/meta-modular-bsp-demos"
+    layers:
+      .: "disabled"
