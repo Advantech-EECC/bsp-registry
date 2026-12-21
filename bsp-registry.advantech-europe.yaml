@@ -450,7 +450,7 @@ registry:
       description: "Advantech ROM-5720 DB5901 (i.MX8)"
       device: rom5720-db5901
       releases: [scarthgap, styhead, walnascar, whinlatter, wrynose]
-      features: [systemd, security, virtualization, ipv6]
+      features: [systemd, security, virtualization, ipv6, root-login]
       testing:
         backend: direct-ssh
         direct:
