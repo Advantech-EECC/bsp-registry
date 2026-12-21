@@ -193,6 +193,16 @@ registry:
       includes:
         - vendors/advantech-europe/rockchip/machine/rsb4810.yml
 
+    # --- Advantech AOM-5841 on SOM-DB2510 ---
+
+    - slug: aom5841-db2510
+      description: "Advantech AOM-5841 (Rockchip RK3576 SMARC) on SOM-DB2510"
+      vendor: advantech-europe
+      soc_vendor: rockchip
+      architecture: arm64
+      includes:
+        - vendors/advantech-europe/rockchip/machine/aom5841-db2510.yml
+
     # --- Advantech TI Devices ---
     # --- Advantech ECU-1270 ---
 
@@ -252,6 +262,21 @@ registry:
           transport: { mode: ssh, user: root, strict_host_key_checking: false, known_hosts_file: /dev/null }        
       build:
         path: build/modular-bsp-rsb4810
+
+    # --- Advantech AOM-5841 on SOM-DB2510 (Rockchip RK3576) ---
+    #
+    # wrynose only, same overlay layer as the RSB-4810. Bring-up step 1
+    # (console, eMMC, SD, Ethernet, USB); not build- or boot-tested yet,
+    # so only basic features are claimed and there is no test job.
+
+    - name: modular-bsp-aom5841-db2510
+      description: "Advantech AOM-5841 on SOM-DB2510 (Rockchip RK3576, preliminary)"
+      device: aom5841-db2510
+      releases: [wrynose]
+      vendor_release: adv-rockchip-1.0.0
+      features: [systemd, ipv6, usrmerge, root-login, usb-debug, wayland]
+      build:
+        path: build/modular-bsp-aom5841-db2510
 
     # --- Advantech ECU-1270 (TI AM67x / J722S) ---
     # Preliminary: nothing here has been build- or boot-tested from the

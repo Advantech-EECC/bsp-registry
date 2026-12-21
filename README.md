@@ -671,6 +671,7 @@ and `whinlatter` is a stub branch that never received the fixes present on `wryn
 | **Radxa ROCK 3A**    | `rock-3a` | RK3568 | scarthgap, walnascar, wrynose | rkbin blobs (TF-A, OP-TEE, DDR init) | 🟡 Development | [Radxa ROCK 3A](https://radxa.com/products/rock3/3a) |
 | **Radxa ROCK Pi 4C** | `rock-pi-4c` | RK3399 | scarthgap, walnascar, wrynose | fully open source | 🟡 Development | [Radxa ROCK Pi 4](https://radxa.com/products/rock4) |
 | **Advantech RSB-4810** | `modular-bsp-rsb4810` | RK3568 | wrynose | rkbin blobs (TF-A, OP-TEE, DDR init) | 🧪 Preliminary | [Advantech Rockchip README](vendors/advantech-europe/rockchip/README.md) |
+| **Advantech AOM-5841 (DB2510)** | `modular-bsp-aom5841-db2510` | RK3576 | wrynose | rkbin blobs (TF-A, DDR init) | 🧪 Preliminary | [Advantech Rockchip README](vendors/advantech-europe/rockchip/README.md) |
 | **Advantech ROM-6881-DB2510** | *(none — planned, not yet in the registry)* | RK3588 | — | rkbin blobs (TF-A, OP-TEE, DDR init) | 📅 Planned | [Advantech Rockchip README](vendors/advantech-europe/rockchip/README.md) |
 
 The RK3568 and RK3588 machine includes set `ROCKCHIP_CLOSED_TPL = "1"`, which pulls proprietary
@@ -701,6 +702,9 @@ bsp build rock-3a-wrynose
 
 # Build Advantech RSB-4810 (RK3568, wrynose)
 bsp build modular-bsp-rsb4810-wrynose
+
+# Build Advantech AOM-5841 on SOM-DB2510 (RK3576, wrynose)
+bsp build modular-bsp-aom5841-db2510-wrynose
 ```
 
 Each build emits `.wic` plus `.wic.bmap`, so images can be written directly with

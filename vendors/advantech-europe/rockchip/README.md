@@ -26,6 +26,9 @@ reference boards, see:
 
 - `machine/rsb4810.yml`
   - Sets `machine: "rsb4810"` for the Advantech RSB-4810.
+- `machine/aom5841-db2510.yml`
+  - Sets `machine: "aom5841-db2510"` for the Advantech AOM-5841 (RK3576 SMARC module) on the
+    SOM-DB2510 carrier.
 
 ## Layer stack
 
@@ -53,6 +56,7 @@ Two consequences matter for the registry:
 | Preset | Releases | Device | MACHINE | Machine config |
 |--------|----------|--------|---------|----------------|
 | `modular-bsp-rsb4810` | wrynose | `rsb4810` | `rsb4810` | `vendors/advantech-europe/rockchip/machine/rsb4810.yml` |
+| `modular-bsp-aom5841-db2510` | wrynose | `aom5841-db2510` | `aom5841-db2510` | `vendors/advantech-europe/rockchip/machine/aom5841-db2510.yml` |
 
 The buildable target name is `modular-bsp-rsb4810-wrynose`. It selects the `adv-rockchip-1.0.0` vendor
 release and enables the `systemd`, `ipv6`, `usrmerge`, `root-login`, `usb-debug` and `wayland` features.
