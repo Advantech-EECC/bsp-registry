@@ -1,0 +1,205 @@
+# LAVA Job Definition – Advantech AOM-5841 on SOM-DB2510 ModBSP QA Suite
+# Board: AOM-5841 A1 (RK3576, 4 GB LPDDR5, 64 GB eMMC) on SOM-DB2510
+#
+# Bring-up step 1: console, eMMC, Ethernet, USB host. Expected values were
+# read from the board (kernel 6.18). Not covered until the devicetree enables
+# them: RTC, SPI, CAN, display/GPU, audio, NPU, TPM, OP-TEE.
+#
+# Board setup: J41 on 2-3, SW4 all OFF, a 1 Gbit/s link on both RJ45 ports.
+---
+device_type: advantech-aom5841-db2510
+job_name: "Advantech AOM-5841-DB2510 ModBSP QA"
+visibility: public
+priority: medium
+
+timeouts:
+  job:
+    minutes: 60
+  action:
+    minutes: 5
+  connection:
+    minutes: 2
+
+metadata:
+  source: https://github.com/Advantech-EECC/modular-bsp-test-definitions
+  board: aom5841-db2510
+  bsp: ModBSP
+  cpu: Cortex-A72/Cortex-A53
+
+tags: []
+
+actions:
+
+  - test:
+      timeout:
+        minutes: 50
+      definitions:
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/context/context.yaml
+          name: adv-context
+          parameters:
+            DISTRO_ID: Yocto
+            DISTRO_VER: ""
+            KERNEL_MIN_VER: "6.18"
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/thermal/thermal.yaml
+          name: adv-thermal
+          parameters:
+            THERMAL_COUNT: 6
+            TZ0_DEV: thermal_zone0      # package
+            TZ0_MIN: 10
+            TZ0_MAX: 85
+            TZ1_DEV: thermal_zone1      # bigcore
+            TZ1_MIN: 10
+            TZ1_MAX: 85
+            TZ2_DEV: thermal_zone2      # littlecore
+            TZ2_MIN: 10
+            TZ2_MAX: 85
+            TZ3_DEV: thermal_zone3      # gpu
+            TZ3_MIN: 10
+            TZ3_MAX: 85
+            TZ4_DEV: thermal_zone4      # npu
+            TZ4_MIN: 10
+            TZ4_MAX: 85
+            TZ5_DEV: thermal_zone5      # ddr
+            TZ5_MIN: 10
+            TZ5_MAX: 85
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/cpu/cpu.yaml
+          name: adv-cpu
+          parameters:
+            CPU_NPROC: "8"
+            CPU_CSTATES: "WFI cpu-sleep"
+            CPU_SCALING_MIN: 408000
+            # The clusters differ (A53 2016000, A72 2208000); the test takes
+            # one value for all cores, so the maximum is not checked.
+            CPU_SCALING_MAX: 0
+            CPU_SCALING_GOVERNORS: "performance schedutil"
+            CPU_SUSPENSION_STATES: "freeze mem"
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/ram/ram.yaml
+          name: adv-ram
+          parameters:
+            RAM_SLOT_COUNT: 1
+            RAM_SLOT0_SIZE: 4094        # Expected slot 0 size in MB (4 GB less 2 MB firmware)
+            RAM_SLOT0_SPEED: ""         # Expected slot 0 speed in MT/s (empty = skip)
+            RAM_MIN_AVAIL: 3900         # Minimum reported MemTotal in MiB
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/disk/disk.yaml
+          name: adv-disk
+          parameters:
+            DISK_COUNT: 1
+            DISK_ROOTFS_MOUNT: "/dev/mmcblk0p9:rw:MMC"
+            DISK0_DEV: /dev/mmcblk0
+            DISK0_TYPE: MMC
+            DISK0_SECTORS: 122142720
+            DISK0_MIN_RS: 100
+            # The write test mounts the first partition, which holds the raw
+            # loader on this layout, so it cannot run on the eMMC.
+            DISK0_MIN_WS: 0
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/eth/eth.yaml
+          name: adv-eth
+          parameters:
+            ETH_COUNT: 2
+            IPERF3_SERVER_IP: ""        # Set to run the throughput checks
+            IPERF3_DURATION: 5
+            ETH0_DEV: eth0
+            ETH0_BUS: soc
+            ETH0_BUS_ID: 2a220000
+            ETH0_LINK: 1000
+            ETH0_WOL_FEATURED: ""
+            ETH0_WOL_WAKEUP: ""
+            ETH0_MIN_TX_SPEED: 700
+            ETH0_MIN_RX_SPEED: 700
+            ETH1_DEV: eth1
+            ETH1_BUS: soc
+            ETH1_BUS_ID: 2a230000
+            ETH1_LINK: 1000
+            ETH1_WOL_FEATURED: ""
+            ETH1_WOL_WAKEUP: ""
+            ETH1_MIN_TX_SPEED: 700
+            ETH1_MIN_RX_SPEED: 700
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/uart/uart.yaml
+          name: adv-uart
+          parameters:
+            UART_COUNT: 1
+            UART0_DEV: /dev/ttyS0
+            UART0_BUS: soc
+            UART0_BUS_ID: 2ad40000
+            UART0_HWFC: "n"
+            UART0_DEBUG_CONSOLE: "y"
+            UART0_LOOPBACK_TEST: skip
+            UART0_REFERENCE: SER1-COM2
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/i2c/i2c.yaml
+          name: adv-i2c
+          parameters:
+            I2C_COUNT: 1
+            I2C0_DEV: /dev/i2c-1
+            I2C0_CONTROLLER: rk3x-i2c
+            I2C0_REFERENCE: PMIC-RK806
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/gpio/gpio.yaml
+          name: adv-gpio
+          parameters:
+            GPIO_COUNT: 6
+            GPIO0_DEV: /dev/gpiochip0
+            GPIO0_CHIP: ""
+            GPIO1_DEV: /dev/gpiochip1
+            GPIO1_CHIP: ""
+            GPIO2_DEV: /dev/gpiochip2
+            GPIO2_CHIP: ""
+            GPIO3_DEV: /dev/gpiochip3
+            GPIO3_CHIP: ""
+            GPIO4_DEV: /dev/gpiochip4
+            GPIO4_CHIP: ""
+            GPIO5_DEV: /dev/gpiochip5
+            GPIO5_CHIP: ""
+            GPIO_PINS: ""
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/usb/usb.yaml
+          name: adv-usb
+          parameters:
+            USB_DEV_COUNT: 0
+            USB_OTG_ENABLED: 0          # USB0 is host-only on this carrier for now
+
+        - repository: https://github.com/Advantech-EECC/modular-bsp-test-definitions.git
+          from: git
+          branch: main
+          path: automated/linux/watchdog/watchdog.yaml
+          name: adv-watchdog
+          parameters:
+            WATCHDOG_COUNT: 1
+            WATCHDOG0_DEV: /dev/watchdog0

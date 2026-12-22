@@ -266,8 +266,8 @@ registry:
     # --- Advantech AOM-5841 on SOM-DB2510 (Rockchip RK3576) ---
     #
     # wrynose only, same overlay layer as the RSB-4810. Bring-up step 1
-    # (console, eMMC, SD, Ethernet, USB); not build- or boot-tested yet,
-    # so only basic features are claimed and there is no test job.
+    # (console, eMMC, SD, Ethernet, USB): boots from eMMC, but only basic
+    # features are claimed. The test job covers what is enabled so far.
 
     - name: modular-bsp-aom5841-db2510
       description: "Advantech AOM-5841 on SOM-DB2510 (Rockchip RK3576, preliminary)"
@@ -275,6 +275,12 @@ registry:
       releases: [wrynose]
       vendor_release: adv-rockchip-1.0.0
       features: [systemd, ipv6, usrmerge, root-login, usb-debug, wayland]
+      testing:
+        backend: direct-ssh
+        direct:
+          lava_job: vendors/advantech-europe/rockchip/test/jobs/aom5841-db2510-modbsp.yaml
+          # suites: [adv-context, adv-cpu, adv-ram, adv-thermal, adv-eth]   # optional subset
+          transport: { mode: ssh, user: root, strict_host_key_checking: false, known_hosts_file: /dev/null }
       build:
         path: build/modular-bsp-aom5841-db2510
 
